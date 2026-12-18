@@ -294,8 +294,7 @@
     $("#lightbox-img").src = cur.src;
     $("#lightbox-img").alt = cur.label;
     $("#lightbox-caption").textContent = `${cur.label}（${idx + 1} / ${items.length}）`;
-    $("#lightbox-prev").style.display = items.length > 1 ? "" : "none";
-    $("#lightbox-next").style.display = items.length > 1 ? "" : "none";
+    $("#lightbox-controls").style.display = items.length > 1 ? "flex" : "none";
   }
 
   // ---------- View Switching ----------

@@ -1377,11 +1377,25 @@ a:hover {
   margin-top: 14px;
   color: #f2f2ef;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
+  gap: 10px;
+  max-width: 90vw;
+  text-align: center;
   font-size: 0.88rem;
+}
+
+.lightbox-caption {
+  line-height: 1.45;
+  color: #f2f2ef;
+}
+
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: nowrap;
 }
 
 .lightbox-close {
