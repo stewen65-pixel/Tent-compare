@@ -1,0 +1,69 @@
+{
+  "id": "sabbatical-morning-glory",
+  "brand": "SABBATICAL（サバティカル／A&F 自有品牌）",
+  "model": "MORNING GLORY Synthetic plus（モーニンググローリー シンセティック プラス）※舊版為 MORNING GLORY Synthetic",
+  "model_zh": "Morning Glory Synthetic plus 化纖版（台灣無官方代理；WhoWhy 代購頁名稱）",
+  "model_code": "89200011047000（Synthetic plus，顏色：サンドストーン）；舊版 Synthetic 89200008047000；內帳 89200003000000",
+  "official_url": "https://aandfstore.com/products/89200011047000",
+  "other_urls": [
+    "https://sabbatical.jp/product/category/shelter/89200008（原廠品牌站舊版 Synthetic 頁，Cloudflare 機器人驗證擋住，未能讀取）",
+    "https://aandfstore.com/products/89200003000000（原廠直營：專用內帳）",
+    "https://whowhylife.com/products/sabbatical-morning-glory-synthetic-plus-89200010（台灣代購：Synthetic plus）",
+    "https://whowhylife.com/products/sabbatical-morning-glory-inner-tent（台灣代購：內帳）"
+  ],
+  "type": "單柱前開式天幕帳／Shelter（中央單主柱＋前方 3 支副柱撐開大型前門，可選購吊掛式內帳成為兩室帳）",
+  "capacity": "2–4 人（只放家具時客廳最多 4 人；掛內帳時為 2 人用兩室帳）",
+  "price_official": "Synthetic plus 本體 ¥69,960（含稅，不含內帳）＋專用內帳 ¥15,800（含稅）＝¥85,760（A&F 直營線上商店 2026-12 標示價）；舊版 Synthetic 媒體報導 ¥66,660（含稅，2025-03）",
+  "price_tw": "WhoWhy 代購：Synthetic plus NT$22,500（2026-12 查詢時售罄）＋內帳 NT$5,890＝NT$28,390（含稅，運費另計）",
+  "size_setup": "W470 × D440 × H270 cm（外寸，與 TC 版相同）",
+  "size_inner": "W395 × D220 × H220 cm（專用內帳，另購，和 TC 版同一頂；依原廠尺寸圖，後端寬 200 cm）",
+  "size_vestibule": null,
+  "size_packed": "L77 × W36 × H23 cm（Synthetic plus）；舊版 Synthetic W76 × D33 × H23 cm；內帳 L62 × W26 × H16 cm",
+  "height_max": "270",
+  "door_height": "約180（依原廠尺寸圖：前方垂直面板高 180 cm、前門底寬 305 cm／內側 235 cm；前副柱長 180 cm）",
+  "length_cm": 440,
+  "width_cm": 470,
+  "height_cm": 270,
+  "weight_total": "Synthetic plus 總重量 9.7kg（含營柱 2.1kg、營釘 260g，不含內帳）＋另購內帳 2.55kg，合計約 12.25kg；舊版 Synthetic 9.4kg（營柱 2.1kg、營釘 260g）＋內帳 2.55kg，合計約 11.95kg",
+  "weight_kg": 12.25,
+  "weight_breakdown": "Synthetic plus：帳布本體約 7.34kg（由總重扣除推算）／鋁合金營柱 2.1kg／硬鋁營釘 260g（×14）＝9.7kg；專用內帳 2.55kg（另購）",
+  "material_fly": "150D 聚酯牛津布，遮光 PU 加工（耐水壓 3,000mm）、撥水加工、UV 加工（舊版 Synthetic 同材質，媒體另說明縫線有貼條、撥水為氟素加工）",
+  "material_inner": "68D 聚酯塔夫綢（ポリエステルタフタ）",
+  "material_floor": "外帳無底布；內帳底布 210D 聚酯牛津布 PU 加工（耐水壓 1,800mm）",
+  "material_pole": "A6061 鋁合金：主柱 Ø32mm × 270cm ×1、前副柱 Ø22mm × 180cm ×1、側柱 Ø19mm × 84cm ×2（與 TC 版營柱可以互換）",
+  "waterproof": "外帳 3,000mm；內帳底布 1,800mm",
+  "is_tc": false,
+  "inner_tent": "不含，需另購專用內帳（MORNING GLORY インナーテント，2人＋α，吊掛式，¥15,800，TC 與化纖版共用）",
+  "stove_hole": "false（原廠無煙囪孔，並註明帳內禁止用火；化纖布遇火星容易燒破，原廠提醒要遠離營火）",
+  "accessories": "本體、主柱、前副柱、側柱×2、吊掛帶（ハンガーテープ）、營釘×14（硬鋁 21cm）、3m 營繩×5、2m 營繩×6（PP Ø4mm）、帳篷收納袋、營柱袋、營釘・營繩袋（210D 聚酯牛津布）",
+  "pegs": "14 支（硬鋁 21cm）；內帳另附 3 支（硬鋁 17cm）",
+  "features": [
+    "前方 3 支副柱把大型前門撐開，前方空間寬、客廳無壓迫感",
+    "plus 版：前片全面紗網、前片兩側與後片也加了紗網（側邊紗網可在帳內開關），通風與防蟲都升級",
+    "150D 聚酯布＋PU（耐水壓 3,000mm），防水好整理，比 TC 版輕約 4.65kg",
+    "A6061 鋁合金營柱，可與 TC 版營柱互換",
+    "選購吊掛內帳即成 2 人兩室帳；左右下方向內斜切的通風口，後片可選全開或半開"
+  ],
+  "discrepancies": [
+    "連結：使用者的 whowhylife.com/products/sabbatical-morning-glory-synthetic 已失效（會跳轉到品牌列表頁）→ 目前販售的是 Synthetic plus：whowhylife.com/products/sabbatical-morning-glory-synthetic-plus-89200010",
+    "型號：使用者寫的 9.4kg 是舊版「MORNING GLORY Synthetic」（A&F 舊商品頁 89200008047000 已下架，404）→ 目前原廠販售的是「Synthetic plus」，總重 9.7kg",
+    "重量：使用者 9.4+2.55＝11kg → 舊版約 11.95kg（9.4＋2.55）；目前的 plus 版約 12.25kg（9.7＋2.55）。使用者的 11kg 少算了約 1kg",
+    "價格：使用者「加內帳約兩萬」→ WhoWhy 目前 NT$22,500＋NT$5,890＝NT$28,390；原廠日本價 ¥69,960＋¥15,800",
+    "尺寸：使用者「尺寸同 TC 版」→ 原廠確認外寸相同（W470×D440×H270）、內帳也是同一頂；只有收納尺寸略不同（舊版 Synthetic 76×33×23；plus 77×36×23）",
+    "材質：使用者「150D 聚酯牛津布（遮光 PU、潑水、UV 加工）」→ 與原廠一致，原廠另標耐水壓 3,000mm"
+  ],
+  "notes": "SABBATICAL 是 A&F 的自有品牌，原廠品牌站 sabbatical.jp 被 Cloudflare 機器人驗證擋住，所以規格以 A&F 直營線上商店（等同原廠）為準。化纖版有兩代：①MORNING GLORY Synthetic（舊版，9.4kg，A&F 商品頁已下架；規格出自 BE-PAL、yosojicamp 等媒體／部落格）；②MORNING GLORY Synthetic plus（2025-04 上市，9.7kg，前片兩側與後片加了紗網，其餘規格相同）。A&F 2025 plus 特輯頁顯示 Synthetic plus「線上商店完售」，但商品頁可以選擇加入購物車。和 TC 版相比：外寸、營柱尺寸、內帳完全相同；帳布由 TC 改為 150D 聚酯、營柱由鋼改為 A6061 鋁、營釘由鋼 25cm 改為硬鋁 21cm。另有限量的 MORNING GLORY Synthetic skin（只有外帳，用來替換的升級款）。WhoWhy 的 plus 網址代碼寫 89200010，但 A&F 的 89200010 是 SKYPILOT Synthetic plus，MG Synthetic plus 正確代碼應為 89200011。",
+  "official_dim_images": [
+    "sabbatical-morning-glory_official_dim1.png",
+    "sabbatical-morning-glory_official_dim2.jpg"
+  ],
+  "sources": [
+    {"url": "https://aandfstore.com/products/89200011047000", "used_for": "Synthetic plus 原廠規格（外寸、收納、重量、材質、耐水壓、營柱、配件）、價格、特色"},
+    {"url": "https://aandfstore.com/blogs/feature/2025-sabbatical-plus-release", "used_for": "MORNING GLORY 官方尺寸圖 size_morning_glory.svg（dim1）、plus 版更新內容（紗網）、系列特色"},
+    {"url": "https://aandfstore.com/products/89200003000000", "used_for": "內帳尺寸/重量/材質/價格、內帳尺寸圖（dim2）"},
+    {"url": "https://www.bepal.net/archives/442605", "used_for": "舊版 Synthetic 規格（9.4kg、收納 76×33×23、材質、比 TC 輕 4.95kg）（補充，媒體）"},
+    {"url": "https://yosojicamp.jp/morning-glory-synthetic/", "used_for": "舊版 Synthetic 價格 ¥66,660、舊版 A&F 商品代碼、TC 與 Synthetic 比較（補充，部落格）"},
+    {"url": "https://whowhylife.com/products/sabbatical-morning-glory-synthetic-plus-89200010", "used_for": "台灣代購售價（補充）"},
+    {"url": "https://whowhylife.com/products/sabbatical-morning-glory-inner-tent", "used_for": "內帳台灣代購售價（補充）"}
+  ]
+}

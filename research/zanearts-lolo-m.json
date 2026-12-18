@@ -1,0 +1,64 @@
+{
+  "id": "zanearts-lolo-m",
+  "brand": "ZANE ARTS（ゼインアーツ）",
+  "model": "LOLO-M（ロロM）",
+  "model_zh": "麓露-M（馬布谷戶外譯名）",
+  "model_code": "PS-032",
+  "official_url": "https://zanearts.com/products/lolo-m",
+  "other_urls": [
+    "https://mabuvalley.com/products/zane-arts-lolo-m-麓露-m-帳篷",
+    "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/adb4ff51f4d1--lolom-manual1.00-97c4d8.pdf?v=1742888186"
+  ],
+  "type": "一房一廳（2ルームシェルター）；單一中央營柱＋前廳框架營柱的特殊結構",
+  "capacity": "2-3人（官方：2-3人利用で丁度良いミドルサイズ；內帳 2-3人用，大人2人可寬敞就寢）",
+  "price_official": "¥99,800（日圓，含稅，含內帳）",
+  "price_tw": "NT$23,900（馬布谷戶外 mabuvalley.com，SKU ZNPS-032；查證時顯示售罄）",
+  "size_setup": "420 × 350 × 220(h) cm（官方尺寸圖；長420、最寬350、最高220）",
+  "size_inner": "約 175 × 280 cm（官方尺寸圖內帳區標示：深175、寬280；內帳高度官方未標示）",
+  "size_vestibule": "客廳（前廳）區長 240 cm；入口端寬 245 cm、高 160 cm（官方尺寸圖）",
+  "size_packed": "72 × 30 × 30(h) cm（攜行袋尺寸）",
+  "height_max": "220",
+  "door_height": "160（入口端高度，依官方尺寸圖；實際門洞高度未標示）",
+  "length_cm": 420,
+  "width_cm": 350,
+  "height_cm": 220,
+  "weight_total": "總重量 12.5kg（官方尺寸圖「総重量」）",
+  "weight_kg": 12.5,
+  "weight_breakdown": null,
+  "material_fly": "75D 矽膠處理聚酯抗撕裂布（Silicone Polyester Ripstop）・遮光 PU 加工（耐水壓 1,500mm）；表面矽膠／內面 PU",
+  "material_inner": "牆面：68D 聚酯塔夫塔（Polyester Taffeta）",
+  "material_floor": "內帳底部：150D 聚酯牛津布・PU 加工（耐水壓 1,500mm）",
+  "material_pole": "中央營柱：A6061 鋁合金 / φ30mm / 全長 220cm ×1；框架營柱一式：A6061 / φ13mm・φ14.5mm・φ16mm ×5",
+  "waterproof": "外帳 1,500mm；內帳底布 1,500mm",
+  "is_tc": false,
+  "inner_tent": "標配 2-3人用內帳（1頂）",
+  "stove_hole": "false（官方頁面未提及煙囪孔/柴爐相關設計）",
+  "accessories": "本體×1、內帳×1、中央營柱×1、框架營柱一式×5、2.5m 營繩（聚丙烯 φ4mm）×20、1.5m 營繩（聚丙烯 φ4mm）×2、攜行袋（150D 牛津布，72×30×30cm）×1、營柱袋×1、營繩袋×1。不含營釘；前門跳高（前庭延伸）用營柱與營繩不附。",
+  "pegs": "不附營釘（官方配件表無營釘；馬布谷建議鍛造營釘 28cm TO-528 × 22 支）",
+  "features": [
+    "單一中央營柱＋框架營柱的特殊結構：4角打釘、立中央營柱即可自立，再裝前廳框架即完成，一房一廳搭設難度低",
+    "標配 2-3人用內帳，大人2人可寬敞就寢，內帳左右兩側亦可開口進出",
+    "大面積紗網與後方通風口，可全紗網或全封閉，適用多季節",
+    "客廳為無死角的獨特形狀，底面積為一般一房一廳尺寸但空間利用率高",
+    "主出入口附屋簷（Visor），前門板向外傾斜不易進雨；前門可跳高（營柱/營繩另購）",
+    "75D 表矽膠／裏PU 聚酯抗撕裂布，耐水壓刻意定在 1,500mm 以保留撕裂強度"
+  ],
+  "discrepancies": [
+    "最高高度：使用者尺寸圖「最高250」→ 原廠尺寸圖 220cm（中央營柱全長亦為 220cm）",
+    "使用者標示「後端高160、後端寬245」→ 依原廠尺寸圖，160cm 高／245cm 寬的那一端位於客廳側（入口、前門向外傾斜的一端），應為「前端（入口端）」；內帳位於中央營柱後方（175cm 區）。原廠圖本身未文字標示前/後，此為依圖面與功能說明判斷",
+    "使用者「前段240」→ 原廠圖 240cm 為客廳（前廳）區長度，一致；「內帳區175、內帳寬280」與原廠圖一致",
+    "長420、寬350、總重12.5kg、材質、耐水壓1500mm：與原廠一致",
+    "價格：使用者 NT$23,900 為台灣零售價（馬布谷）；原廠日本定價為 ¥99,800 含稅",
+    "使用者「搭帳總長度 420+前後拉繩」：原廠僅標示本體長 420cm，未標示含營繩的佔地尺寸"
+  ],
+  "notes": "原廠產品頁標示 VER. 1.00（RELEASE: 2025-），型號 PS-032 由官方手冊封面確認。本體為非 TC 的聚酯矽膠布。原廠尺寸、重量資料僅以尺寸圖呈現（圖中：420 / 350 / 245 / 240 / 175 / 280 / 160 / 220cm，總重 12.5kg），文字 SPEC 未列重量拆分。官方另售 LOLO-M 內帳地布 Footprint（¥4,300）與內帳地墊 Floor Mat（¥12,800），均標示停產（廃番：售完為止）。原廠頁未說明營釘數；馬布谷頁說明不含前庭營柱及營釘，建議 22 支 28cm 鍛造營釘（此為代理商/經銷商資訊）。",
+  "official_dim_images": [
+    "zanearts-lolo-m_official_dim1.jpg"
+  ],
+  "sources": [
+    {"url": "https://zanearts.com/products/lolo-m", "used_for": "型號、價格（og:price ¥99,800、SKU PS-032）、特色、SPEC（材質、營柱、營繩、攜行袋尺寸）、人數、尺寸圖（長寬高、內帳、總重）"},
+    {"url": "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/1e31b1963011--img-spec-01-dd2ed1.jpg", "used_for": "官方尺寸圖：420/350/245/240/175/280/160/220cm、總重量12.5kg"},
+    {"url": "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/adb4ff51f4d1--lolom-manual1.00-97c4d8.pdf?v=1742888186", "used_for": "型號代碼 PS-032 確認（手冊封面）"},
+    {"url": "https://mabuvalley.com/products/zane-arts-lolo-m-麓露-m-帳篷", "used_for": "台灣售價 NT$23,900、中文譯名、營釘不附與建議營釘數（經銷商補充資料）"}
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "sabbatical-morning-glory-tc",
+  "brand": "SABBATICAL（サバティカル／A&F 自有品牌）",
+  "model": "MORNING GLORY TC（モーニンググローリー TC）",
+  "model_zh": "Morning Glory TC 棉混紡天幕帳（台灣無官方代理；WhoWhy 代購頁名稱）",
+  "model_code": "89200002117000（帳篷本體，顏色：ライトベージュ）／內帳 89200003000000",
+  "official_url": "https://aandfstore.com/products/89200002117000",
+  "other_urls": [
+    "https://sabbatical.jp/product/category/shelter/89200002（原廠品牌站，Cloudflare 機器人驗證擋住，未能讀取）",
+    "https://aandfstore.com/products/89200003000000（原廠直營：專用內帳）",
+    "https://whowhylife.com/products/sabbatical-morning-glory-tc（台灣代購：本體）",
+    "https://whowhylife.com/products/sabbatical-morning-glory-inner-tent（台灣代購：內帳）"
+  ],
+  "type": "單柱前開式天幕帳／Shelter（中央單主柱＋前方 3 支副柱撐開大型前門，可選購吊掛式內帳成為兩室帳）",
+  "capacity": "2–4 人（只放家具時客廳最多 4 人；掛內帳時為 2 人用兩室帳）",
+  "price_official": "本體 ¥59,800（含稅，不含內帳）；專用內帳另購 ¥15,800（含稅）；合計 ¥75,600（A&F 直營線上商店 2026-12 標示價）",
+  "price_tw": "WhoWhy 代購：本體 NT$21,500（標示定價 NT$25,890，2026-12 查詢時售罄）＋內帳 NT$5,890＝NT$27,390（含稅，運費另計，日本直送）",
+  "size_setup": "W470 × D440 × H270 cm（外寸）",
+  "size_inner": "W395 × D220 × H220 cm（專用內帳，另購；依原廠內帳尺寸圖，後端寬 200 cm、前端寬 395 cm 的半六角形）",
+  "size_vestibule": null,
+  "size_packed": "W76 × D36 × H23 cm（A&F 原廠標示；WhoWhy 代購頁寫 L77）；內帳 L62 × W26 × H16 cm",
+  "height_max": "270",
+  "door_height": "約180（依原廠尺寸圖：前方垂直面板高 180 cm、前門底寬 305 cm／內側 235 cm；前副柱長 180 cm）",
+  "length_cm": 440,
+  "width_cm": 470,
+  "height_cm": 270,
+  "weight_total": "本體組總重量 14.35kg（本體 9.2kg、營柱 3.7kg、營釘 1.45kg，不含內帳）；另購內帳 2.55kg；合計約 16.9kg",
+  "weight_kg": 16.9,
+  "weight_breakdown": "帳布本體 9.2kg／鋼製營柱 3.7kg／鋼營釘 1.45kg（×14）＝14.35kg；專用內帳 2.55kg（另購）",
+  "material_fly": "側布（ウォール）：撥水加工 TC（棉／聚酯纖維混紡）；泥裙（マッドスカート）、頂蓋（トップキャップ）：210D 聚酯牛津布",
+  "material_inner": "68D 聚酯塔夫綢（ポリエステルタフタ）",
+  "material_floor": "外帳無底布；內帳底布 210D 聚酯牛津布 PU 加工（耐水壓 1,800mm）",
+  "material_pole": "鋼製：主柱 Ø32mm × 270cm ×1、前副柱 Ø22mm × 180cm ×1、側柱 Ø19mm × 84cm ×2",
+  "waterproof": "外帳 TC 布：原廠未標示耐水壓（僅撥水加工）；內帳底布 1,800mm",
+  "is_tc": true,
+  "inner_tent": "不含，需另購專用內帳（MORNING GLORY インナーテント，2人＋α，吊掛式，¥15,800）",
+  "stove_hole": "false（原廠無煙囪孔，並註明帳內禁止用火）",
+  "accessories": "本體、主柱、前副柱、側柱×2、吊掛帶（ハンガーテープ）、營釘×14（鋼 25cm）、3m 營繩×5、2m 營繩×6（PP Ø4mm）、帳篷收納袋、營柱袋、營釘・營繩袋；內帳另附硬鋁 17cm 營釘×3、營釘袋",
+  "pegs": "14 支（鋼製 25cm）；內帳另附 3 支（硬鋁 17cm）",
+  "features": [
+    "前方 3 支副柱把大型前門撐開，前方空間寬、客廳無壓迫感",
+    "撥水 TC 布，泥裙與頂蓋為 210D 聚酯牛津布",
+    "選購吊掛內帳即成 2 人兩室帳，掛內帳後仍保有寬敞客廳",
+    "附 3 環吊掛帶（ハンガーテープ），可掛營燈",
+    "左右下方向內斜切的通風口、後片可選全開或半開（出自 A&F 化纖 plus 版說明，與 TC 版同一版型，但 TC 頁面沒有逐項寫出）",
+    "獲日本防災教育推進協會「ふだん防災」認定"
+  ],
+  "discrepancies": [
+    "價格：使用者 本體 NT$17,700 → WhoWhy 目前 NT$21,500（定價 NT$25,890，目前售罄）；原廠日本價 ¥59,800（含稅）",
+    "內帳價格：使用者 +NT$5,500 → WhoWhy 目前 NT$5,890；原廠 ¥15,800",
+    "合計：使用者 NT$23,200 → 依 WhoWhy 目前價 NT$27,390",
+    "重量：使用者 14.35+2.55＝17kg → 原廠 14.35kg＋2.55kg＝16.9kg（使用者四捨五入成 17）",
+    "尺寸圖 180：使用者標成「後端高180」→ 原廠尺寸圖上 180 cm 是前方垂直面板（入口那側，前副柱也是 180cm）的高度；內帳吊在另一側（後方），寬 200 cm。使用者心得「開口高度最高達180」與原廠一致",
+    "搭帳總長：使用者「440＋門營柱拉繩」→ 原廠只標 D440 cm，沒有含拉繩的佔地數值",
+    "其他尺寸（側面長 440、正面高 270、前門底寬 305、內寬 235、上視寬 470；內帳 長220×寬395×高220、後端寬200）都和原廠尺寸圖一致"
+  ],
+  "notes": "SABBATICAL 是日本代理商 A&F 的自有品牌，原廠只在 A&F 直營店、A&F 線上商店（aandfstore.com），以及 Amazon、樂天官方店販售。原廠品牌站 sabbatical.jp 被 Cloudflare 機器人驗證擋住，所以規格以 A&F 直營線上商店（等同原廠）為準。A&F 規格表的營繩寫「3m／1.5m」，但內容物清單寫「3m×5、2m×6」，原廠資料本身不一致，這裡用內容物清單。化纖版（Synthetic／Synthetic plus）外寸相同（470×440×270），差在帳布改為 150D 聚酯、營柱改為 A6061 鋁合金、營釘改為硬鋁 21cm，重量輕很多；兩版用同一頂專用內帳（89200003000000）。WhoWhy 內帳頁寫「僅為 MORNING GLORY TC 專用內帳」，但 A&F 原廠說明這頂內帳是 MORNING GLORY 系列共用（化纖版也標示可用選購內帳）。TC 版的收納尺寸：A&F 寫 W76，WhoWhy 與部分媒體寫 L77。",
+  "official_dim_images": [
+    "sabbatical-morning-glory-tc_official_dim1.png",
+    "sabbatical-morning-glory-tc_official_dim2.jpg"
+  ],
+  "sources": [
+    {"url": "https://aandfstore.com/products/89200002117000", "used_for": "原廠規格（外寸、收納、重量拆分、材質、營柱、配件）、價格、型號/JAN、特色"},
+    {"url": "https://aandfstore.com/products/89200003000000", "used_for": "內帳尺寸/重量/材質/耐水壓/價格、內帳尺寸圖（dim2）"},
+    {"url": "https://aandfstore.com/blogs/feature/2025-sabbatical-plus-release", "used_for": "MORNING GLORY 系列官方尺寸圖 size_morning_glory.svg（dim1，與 TC 版外寸相同）、系列共通特色（下緣通風口、後片全開/半開、吊掛帶）"},
+    {"url": "https://whowhylife.com/products/sabbatical-morning-glory-tc", "used_for": "台灣代購售價、中文規格對照（補充）"},
+    {"url": "https://whowhylife.com/products/sabbatical-morning-glory-inner-tent", "used_for": "內帳台灣代購售價（補充）"},
+    {"url": "https://yosojicamp.jp/morning-glory-synthetic/", "used_for": "TC 與 Synthetic 規格比較（補充，部落格）"}
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "visionpeaks-tres-arch",
+  "brand": "VISIONPEAKS（ビジョンピークス，日本 Alpen 集團自有品牌）",
+  "model": "TRES Arch 2 room tent + RF（トレスアーチ2ルームテント+RF）",
+  "model_zh": "新三輪隧道帳（頂布）（台灣官網品名；規格表品名「三輪隧道帳＋頂布」）",
+  "model_code": "VP160101B01",
+  "official_url": "https://www.visionpeaks.com.tw/product/vp160101b01_sale/",
+  "other_urls": [
+    "https://www.himaraya.co.jp/product/0000001160216（日本 Himaraya 官方通路商品頁，curl 回 403 無法讀取）",
+    "https://item.rakuten.co.jp/himaraya/0000001160216/（Himaraya 樂天店，curl 無法讀取）"
+  ],
+  "type": "隧道帳（一房一廳 2ルーム，附側開頂布 RF）",
+  "capacity": "3人",
+  "price_official": "日本：約 59,999 日圓（含稅，Himaraya 通路售價；來自搜尋摘要，日本官方頁被擋未能直接確認），含內帳＋頂布",
+  "price_tw": "NT$27,600（台灣官網特價；原價 NT$28,000），含內帳＋頂布（RF）；2026-12 查詢時官網另有「買新三輪隧道帳送露營單椅2pec 1組」優惠",
+  "size_setup": "約 500×280×185(H) cm",
+  "size_inner": "台灣官網尺寸圖：約 250（長邊）×180 cm，最高約 165 cm（規格表寫 250/210×180×165(H) cm，為梯形內帳）；日本通路資料寫 約 250/175×180×165(H) cm",
+  "size_vestibule": null,
+  "size_packed": "31×31×64 cm（規格表：直徑31×64）",
+  "height_max": "185",
+  "door_height": "約 155 cm（官網尺寸圖側面標示）",
+  "length_cm": 500,
+  "width_cm": 280,
+  "height_cm": 185,
+  "weight_total": "16公斤（官網規格，含全部配件）",
+  "weight_kg": 16,
+  "weight_breakdown": null,
+  "material_fly": "外帳＋頂布：75D 抗撕裂聚酯纖維（Ripstop，防水係數 2000mm），PU加工／防撥水加工／UV加工",
+  "material_inner": "65D 聚酯滌塔夫（台灣官網；日本通路資料寫 68D 聚酯塔夫塔）",
+  "material_floor": "210D 聚酯滌綸牛津布 PU加工（防水係數 2000mm）",
+  "material_pole": "主帳桿：鋁合金7001 直徑13mm（黑/銀×1、黑×2）；屋脊桿：鋁合金7001 直徑11mm（黑×2）；側營柱：鐵 200cm 直徑19mm×1、鐵 180cm 直徑16mm×2",
+  "waterproof": "外帳／頂布 2000mm；底布 2000mm",
+  "is_tc": false,
+  "inner_tent": "標配可拆式吊掛內帳，最多可容納 3 人；前後入口與側面有網窗",
+  "stove_hole": null,
+  "accessories": "內帳、頂布（RF）、主帳桿×3、屋脊桿×2、側營柱（鐵）×3、鐵營釘 25cm（使用營釘數 22）、營繩 2m×6／3.5m×2／8m×1（直徑4mm，灰色）、210D 牛津布收納袋",
+  "pegs": "22支（鐵 25cm；官網標示「使用營釘數 22」）",
+  "features": [
+    "外帳與側開頂布（RF）結合，雙層防護減少日曬與結露；頂布可拆除",
+    "側開頂布可另外撐起成側邊天幕，增加起居空間（附 200cm/180cm 鐵製側營柱）",
+    "兩根屋脊桿垂直於主帳桿，提高隧道帳抗風性",
+    "所有入口可完全關閉，下擺全周雪裙，炎熱時可捲起，全季節適用",
+    "可拆式吊掛內帳最多 3 人，前後入口與側面網窗；內帳入口兩側網狀口袋",
+    "相較上一代三輪隧道帳，總長不變、深度增加 30 公分，內部高度提高；天井有 3 個掛鉤"
+  ],
+  "discrepancies": [
+    "價格：使用者 22,700 台幣 → 台灣官網目前售價 NT$27,600（原價 NT$28,000）。使用者的價格可能是經銷商或促銷價，原廠沒有這個價格",
+    "連結：使用者只填官網首頁 → 確切產品頁為 https://www.visionpeaks.com.tw/product/vp160101b01_sale/",
+    "內帳尺寸：使用者 約180×250 → 官網尺寸圖相同；不過台灣規格表寫 250/210×180×165(H)（梯形），日本通路資料寫 250/175×180×165(H)。原廠資料彼此有出入",
+    "其餘（約500×280×185、開口約155、本體寬約210、頂布約290×250／總寬約410、16kg、材質 75D/65D/210D、耐水壓 2000mm）都和台灣官網一致"
+  ],
+  "notes": "「+RF」是 Roof Fly（頂布），台灣官網 VP160101B01 是標配頂布的組合，品名「新三輪隧道帳（頂布）」，規格表備註「附頂布／備用營柱(鐵)」。官網原廠資料有幾處小矛盾：(1) 屋脊桿直徑，尺寸圖寫 11mm、規格表寫 D13mm；(2) 內帳布料，台灣寫 65D、日本通路寫 68D；(3) 規格表的日文名誤植為「TCティピシェルター インナー付セット」，實際日文名是トレスアーチ2ルームテント+RF。日本官方購物網站（store.alpen-group.jp）被 Cloudflare 擋下（Sorry, you have been blocked），himaraya.co.jp 和樂天回 403，所以日本官方頁沒有直接讀到，日本價格與 68D／250/175 內帳數字只來自搜尋摘要。官網沒有提到柴爐煙囪孔，所以填 null。",
+  "official_dim_images": [
+    "visionpeaks-tres-arch_official_dim1.jpg",
+    "visionpeaks-tres-arch_official_dim2.jpg"
+  ],
+  "sources": [
+    {"url": "https://www.visionpeaks.com.tw/product/vp160101b01_sale/", "used_for": "品名、型號代碼、台灣售價、產品描述、特色圖（VP160101B01-02~14）"},
+    {"url": "https://www.visionpeaks.com.tw/wp-content/uploads/2024/04/VP160101B01-15.jpg", "used_for": "官方尺寸圖與規格表（尺寸、開口高155、內帳180×250、頂布290×250/410、材質、營柱、營釘22、營繩、重量、收納尺寸、搭設30分）→ official_dim1"},
+    {"url": "https://www.visionpeaks.com.tw/wp-content/uploads/2024/04/帳篷規格表_2024.jpg", "used_for": "台灣帳篷規格表（英文名、內帳250/210×180×165、配件、備註附頂布/備用營柱）→ official_dim2"},
+    {"url": "https://item.rakuten.co.jp/himaraya/0000001160216/", "used_for": "日本售價 59,999 日圓、68D 內帳、日本內帳尺寸 250/175（只有搜尋摘要，頁面無法直接讀取）"}
+  ]
+}

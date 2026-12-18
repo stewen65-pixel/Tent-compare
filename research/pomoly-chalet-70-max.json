@@ -1,0 +1,67 @@
+{
+  "id": "pomoly-chalet-70-max",
+  "brand": "POMOLY",
+  "model": "CHALET 70 Max",
+  "model_zh": null,
+  "model_code": "CHALET 70 Max",
+  "official_url": null,
+  "other_urls": [
+    "https://www.amazon.com/dp/B0G2RQD2YD",
+    "https://www.amazon.co.jp/dp/B0G2RQD2YD",
+    "https://www.amazon.in/POMOLY-CHALET-70-Max-Camping/dp/B0G2RQD2YD"
+  ],
+  "type": "屋型帳（Lodge/Cabin 型熱帳、柴爐帳；雙主柱 A 字屋頂＋直立側牆）",
+  "capacity": "2～4 人",
+  "price_official": "原廠官網價格無法取得（pomoly.com / pomolygears.com 回應 403）。Amazon.com（POMOLY Store）2026-12-18 查詢售價 US$219.00（未標示原價；無內帳，不含柴爐）",
+  "price_tw": null,
+  "size_setup": "約 250×230×180 cm（8.2×7.55×5.91 ft）",
+  "size_inner": "無內帳（單層帳，帳內地面約 250×230 cm；Amazon 標示 Floor Area 5.75 m²）",
+  "size_vestibule": null,
+  "size_packed": "帳篷收納袋 50×22×22 cm（營柱另有獨立收納袋）",
+  "height_max": "180",
+  "door_height": null,
+  "length_cm": 250,
+  "width_cm": 230,
+  "height_cm": 180,
+  "weight_total": "5.6 kg（12.32 lbs；Amazon 標示 Item Weight，未說明包含項目）",
+  "weight_kg": 5.6,
+  "weight_breakdown": null,
+  "material_fly": "70D 格子紋抗撕裂（lattice ripstop）聚酯纖維（Amazon 標示 Fabric Type：70D Plaid Polyester）",
+  "material_inner": null,
+  "material_floor": "一體式地布；柴爐區配置矽膠塗層玻璃纖維防火墊（原文寫「本體與一體式地布為矽膠塗層玻璃纖維」，依圖片應指爐區防火墊）",
+  "material_pole": "7001 鋁合金主營柱 ×2",
+  "waterproof": "2,500 mm（外帳；底布未另標示）",
+  "is_tc": false,
+  "inner_tent": "無內帳（未標配，商品頁也未列選購內帳）；兩側門為布＋紗網雙層門",
+  "stove_hole": "true：標配加長型 DIY 防火爐口（Stove Jack，已安裝），適用 POMOLY 各款柴爐、特別是迷你爐",
+  "accessories": "帳篷本體 ×1、主營柱 ×2（附收納袋）、營繩共 10 條（預先安裝 6 條＋另附主營繩 3m ×4）、加粗營釘 ×10（附袋）、收納袋 ×1、爐口（已安裝）",
+  "pegs": "10 支",
+  "features": [
+    "屋型直立牆設計，比 CHALET 70 Pro（250×200×150 cm）加寬 30 cm、加高 30 cm，通風窗也加大",
+    "左右對稱雙門（布＋紗網），兩門可各自獨立開關，捲起可看到兩側景觀、通風好",
+    "左右門上方設有側邊雨簾，下雨天通風、進出時可擋雨；頂部雙營繩",
+    "標配 DIY 防火爐口，爐區配置矽膠塗層玻璃纖維防火墊",
+    "2 支 7001 鋁合金主柱＋4 條主營繩、10 個補強點、10 支加粗營釘，提高抗風穩定性",
+    "大型底部紗網通風口、鞋子收納空間（新功能）"
+  ],
+  "discrepancies": [
+    "價格：使用者 249 USD → Amazon.com 2026-12-18 售價 US$219.00（原廠官網被擋，無法確認官方定價；249 可能是先前價格或其他通路價格）",
+    "連結：使用者給的是 amazon.in 的商品頁，不是原廠官網；原廠官網 pomoly.com／日本官網 pomolygears.com 都回應 403 無法存取",
+    "材質：使用者寫「70D Plaid Polyester」與 Amazon 規格表一致；文案寫法是 70D 格子紋抗撕裂（ripstop）聚酯纖維，兩者說法相符",
+    "重量 5.6 kg、尺寸 250×230×180 cm：與商品頁一致（Amazon 規格表把長度寫成 2.49 m／98.03 in，屬換算差異）",
+    "心得「可用拉繩取代門柱」：商品頁沒有提到，無法確認是不是原廠支援的搭法"
+  ],
+  "notes": "原廠官網 pomoly.com 及日本官網 www.pomolygears.com 對自動化請求一律回應 403（Access denied by security policy），沒有繞過，所以本檔資料主要來自 POMOLY 品牌官方 Amazon 商品頁（Visit the POMOLY Store，ASIN B0G2RQD2YD；.com / .co.jp / .in 三站內容相同），以及該頁上的原廠日文圖卡（含外形尺寸圖、收納尺寸／配件圖、與 Pro 的比較圖）。CHALET 70 Max 是 CHALET 70 Pro 的放大升級版（Pro：250×200×150 cm）。顏色：sunset yellow／沙色。Amazon 另標示窗戶 4 個、營柱 2 支、魔鬼氈開合。單層帳無內帳，只有門的紗網。",
+  "official_dim_images": [
+    "pomoly-chalet-70-max_official_dim1.jpg",
+    "pomoly-chalet-70-max_official_dim2.jpg",
+    "pomoly-chalet-70-max_official_dim3.png"
+  ],
+  "sources": [
+    {"url": "https://www.pomoly.com/", "used_for": "嘗試存取原廠官網，回應 403，無法使用"},
+    {"url": "https://www.pomolygears.com/", "used_for": "嘗試存取日本官網（CHALET 70 / 70 Pro 頁面），回應 403，無法使用"},
+    {"url": "https://www.amazon.com/dp/B0G2RQD2YD", "used_for": "POMOLY 品牌商品頁：特色條列、規格表（尺寸、重量 12.32 lbs、2500mm、70D Plaid Polyester、配件內容、Floor Area）、售價 US$219.00、商品說明（Pro 升級版、DIY 爐口）"},
+    {"url": "https://www.amazon.co.jp/dp/B0G2RQD2YD", "used_for": "規格表（2.49×2.3×1.8 m、5.6 kg）、特色條列；原廠日文圖卡：外形尺寸圖 250×230×180、收納袋 50×22×22 cm、配件（營柱×2、營釘×10、主營繩 3m×4）、與 Pro 的尺寸比較"},
+    {"url": "https://www.amazon.in/POMOLY-CHALET-70-Max-Camping/dp/B0G2RQD2YD", "used_for": "使用者原連結；規格表與 .com 一致（5 kg 600 g）"}
+  ]
+}

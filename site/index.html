@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>帳篷候選清單｜原廠規格查證與比較</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 21 12 4l8.5 17H3.5Z"/>
+              <path d="M12 4v17"/>
+              <path d="M8.5 21 12 14l3.5 7"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">
+              帳篷候選清單
+              <span class="verified-chip">原廠官網規格查證</span>
+            </h1>
+            <p class="brand-sub" id="header-meta">載入中...</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-sm" id="sheet-link" href="#" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            開啟 Google Sheet
+          </a>
+          <button class="btn btn-sm btn-primary" id="open-sync-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            新增帳篷 / 同步說明
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="主要檢視模式">
+        <button class="nav-tab active" data-view="catalog" role="tab" aria-selected="true">
+          卡片總覽
+          <span class="tab-count" id="count-catalog">10</span>
+        </button>
+        <button class="nav-tab" data-view="compare" role="tab" aria-selected="false">
+          並列比較（2–4 頂）
+          <span class="tab-count" id="count-compare">3</span>
+        </button>
+        <button class="nav-tab" data-view="matrix" role="tab" aria-selected="false">
+          完整規格總表
+        </button>
+        <button class="nav-tab" data-view="audit" role="tab" aria-selected="false">
+          原廠查證修正紀錄
+          <span class="tab-count tab-count-warn" id="count-audit">!</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- VIEW 1: CATALOG -->
+    <section id="view-catalog" class="view-panel active">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" class="search-input" type="search" placeholder="搜尋品牌、型號、材質、心得..." />
+          </div>
+          <div class="pill-group" id="category-pills"></div>
+          <select id="sort-select" class="sort-select" aria-label="排序方式">
+            <option value="order">排序：原清單順序</option>
+            <option value="weight-asc">重量：輕 → 重</option>
+            <option value="weight-desc">重量：重 → 輕</option>
+            <option value="length-asc">展開長度：短 → 長</option>
+            <option value="height-desc">最高高度：高 → 低</option>
+            <option value="price-asc">參考價：低 → 高</option>
+          </select>
+        </div>
+        <div class="toolbar-row">
+          <div class="pill-group" id="feature-toggles">
+            <button class="pill" data-filter="tc" type="button">TC 棉外帳</button>
+            <button class="pill" data-filter="inner" type="button">標配內帳</button>
+            <button class="pill" data-filter="stove" type="button">有柴爐孔</button>
+            <button class="pill" data-filter="activeOnly" type="button">隱藏停產款</button>
+            <button class="pill" data-filter="globalDim" type="button">全部切換顯示尺寸圖</button>
+          </div>
+        </div>
+        <div class="toolbar-meta">
+          <span id="filter-summary">顯示全部 10 頂帳篷</span>
+          <span>提示：每張卡片右上角可即時切換「外觀 / 尺寸圖」，點圖可放大檢視</span>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="card-grid"></div>
+    </section>
+
+    <!-- VIEW 2: SIDE-BY-SIDE COMPARE -->
+    <section id="view-compare" class="view-panel">
+      <div class="compare-header-card">
+        <div class="compare-controls-top">
+          <div class="preset-row">
+            <span class="preset-label">快速比較組合：</span>
+            <button class="pill preset-btn" data-preset="zanearts-lolo-m,sabbatical-morning-glory-tc,ratelworks-wal-light-bf" type="button">熱門一房一廳 3 選</button>
+            <button class="pill preset-btn" data-preset="sabbatical-gilia,visionpeaks-tres-arch,zanearts-gimorg" type="button">隧道/圓頂 3 選</button>
+            <button class="pill preset-btn" data-preset="sabbatical-morning-glory-tc,sabbatical-morning-glory" type="button">Morning Glory TC vs 化纖</button>
+            <button class="pill preset-btn" data-preset="sabbatical-morning-glory-tc,tentmark-circus-tc-mid-comfort" type="button">TC 棉帳對決</button>
+            <button class="pill preset-btn" data-preset="amenity-dome-m,pomoly-chalet-70-max,ratelworks-wal-light-bf" type="button">輕巧／高 CP 比較</button>
+          </div>
+          <div class="pill-group">
+            <label class="pill" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="diff-only-toggle" />
+              僅看差異項目
+            </label>
+            <button class="btn btn-sm" id="add-slot-btn" type="button">＋ 新增比較欄位</button>
+            <button class="btn btn-sm" id="copy-md-btn" type="button">複製 Markdown 比較表</button>
+          </div>
+        </div>
+        <div class="compare-slots" id="compare-slots"></div>
+      </div>
+
+      <div id="compare-scale-wrap"></div>
+      <div id="compare-table-wrap" class="compare-table-wrap"></div>
+    </section>
+
+    <!-- VIEW 3: FULL MATRIX TABLE -->
+    <section id="view-matrix" class="view-panel">
+      <div class="toolbar">
+        <div class="toolbar-row" style="justify-content:space-between;">
+          <div>
+            <strong>所有帳篷標準化規格總表</strong>
+            <span style="font-size:0.82rem;color:var(--ink-muted);margin-left:8px;">欄位與 Google Sheet「規格總表」一致，點擊表頭可排序，點擊縮圖可放大尺寸圖</span>
+          </div>
+          <div class="pill-group">
+            <button class="btn btn-sm" id="export-csv-btn" type="button">匯出 CSV</button>
+            <button class="btn btn-sm" id="export-json-btn" type="button">匯出 JSON</button>
+          </div>
+        </div>
+      </div>
+      <div class="matrix-wrap">
+        <table class="matrix-table" id="matrix-table"></table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: AUDIT / DISCREPANCIES -->
+    <section id="view-audit" class="view-panel">
+      <div class="audit-banner">
+        <h2>原廠官網查證與原表修正重點</h2>
+        <p>以下列出所有與原始 Google Sheet（工作表1）不一致、已停產、已改款升級，或原表漏填／誤植的規格，皆已依各品牌原廠官方網站、官方尺寸圖與說明書查證修正。</p>
+      </div>
+      <div class="audit-grid" id="audit-grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating Compare Dock -->
+  <div class="compare-dock" id="compare-dock">
+    <span style="font-size:0.8rem;font-weight:600;opacity:0.9;">比較清單</span>
+    <div class="dock-items" id="dock-items"></div>
+    <button class="btn btn-sm btn-clay" id="dock-go-compare" type="button">前往並列比較 →</button>
+    <button class="btn btn-sm" style="background:transparent;color:#ddd;border-color:rgba(255,255,255,0.25);" id="dock-clear" type="button">清空</button>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="detail-modal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="modal-header">
+        <div>
+          <div class="card-kicker" id="detail-kicker"></div>
+          <h2 id="detail-title" style="margin:4px 0 0;font-size:1.2rem;"></h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-sm btn-primary" id="detail-compare-btn" type="button">＋ 加入比較</button>
+          <button class="modal-close" id="detail-close" type="button" aria-label="關閉">×</button>
+        </div>
+      </div>
+      <div class="modal-content" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Sync & Update Modal -->
+  <div class="modal-backdrop" id="sync-modal" aria-hidden="true">
+    <div class="modal-box" style="max-width:740px;" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="sync-title" style="margin:0;font-size:1.15rem;">如何新增帳篷並持續同步 Google Sheet 與網頁版</h2>
+        </div>
+        <button class="modal-close" id="sync-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-content">
+        <div class="spec-group">
+          <h4>方式一：在 Google Sheet 新增後一鍵同步（推薦，本機圖片也會自動下載）</h4>
+          <ol style="margin:0;padding-left:20px;font-size:0.86rem;display:flex;flex-direction:column;gap:6px;">
+            <li>打開 Google Sheet 的 <strong>「規格總表」</strong> 分頁，在最下方新增一列（至少填 <code>id</code>、<code>品牌</code>、<code>型號名稱</code>、<code>原廠官網連結</code>、<code>外觀圖網址</code>、<code>尺寸圖網址</code>，或先填名稱與連結請 Antigravity 幫你查原廠資料補齊）。</li>
+            <li>在專案目錄執行同步指令（會自動讀取最新 Sheet、下載新增的尺寸圖／外觀圖到 <code>site/images/</code>、並更新網頁資料）：</li>
+          </ol>
+          <pre class="code-block" style="margin-top:10px;">python3 scripts/sync.py pull
+git add site/ && git commit -m "Sync tents from Google Sheet" && git push</pre>
+          <p style="margin:8px 0 0;font-size:0.82rem;color:var(--ink-muted);">若改的是本機 <code>site/data/tents.json</code>，也可用 <code>python3 scripts/sync.py push</code> 推回 Google Sheet 的「規格總表」。</p>
+        </div>
+
+        <div class="spec-group">
+          <h4>方式二：請 AI 直接幫你查原廠官網並雙向更新</h4>
+          <p style="margin:0;font-size:0.86rem;">只要把新帳篷型號或連結貼給 Antigravity（或先貼進 Google Sheet 的「工作表1 / 規格總表」），說一句<strong>「幫我查這頂新帳篷的原廠規格與尺寸圖，同步更新 Sheet 跟網頁版」</strong>，就會自動查證原廠官網、抓尺寸圖、寫進「規格總表」並更新網頁！</p>
+        </div>
+
+        <div class="spec-group">
+          <h4>方式三：瀏覽器即時載入（選用）</h4>
+          <p style="margin:0 0 10px;font-size:0.84rem;color:var(--ink-secondary);">如果你把 Google Sheet 的「規格總表」發佈到網路（檔案 → 共用 → 發佈到網路 → 選「規格總表」與 CSV），可貼上 CSV 連結直接在瀏覽器即時重抓，無需跑指令：</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="csv-url-input" class="search-input" style="padding-left:12px;flex:1;" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv" />
+            <button class="btn btn-primary btn-sm" id="load-csv-btn" type="button">即時載入 CSV</button>
+          </div>
+          <p id="csv-status" style="margin:6px 0 0;font-size:0.8rem;color:var(--ink-muted);"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="關閉預覽">×</button>
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+    <div class="lightbox-bar">
+      <button class="btn btn-sm" id="lightbox-prev" type="button">← 上一張</button>
+      <span id="lightbox-caption"></span>
+      <button class="btn btn-sm" id="lightbox-next" type="button">下一張 →</button>
+    </div>
+  </div>
+
+  <script src="data/tents.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

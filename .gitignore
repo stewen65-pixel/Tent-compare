@@ -1,0 +1,11 @@
+# Raw scraped HTML / PDFs and internal scratch notes
+research/raw/
+research/INSTRUCTIONS.md
+
+# OS & Python artifacts
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.tools/

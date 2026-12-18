@@ -1,0 +1,1297 @@
+(() => {
+  "use strict";
+
+  const STORAGE_COMPARE = "tent_compare_selected_v1";
+  const STORAGE_CSV_URL = "tent_compare_csv_url_v1";
+
+  const state = {
+    meta: {},
+    tents: [],
+    activeView: "catalog",
+    search: "",
+    category: "全部",
+    filters: {
+      tc: false,
+      inner: false,
+      stove: false,
+      activeOnly: false,
+      globalDim: false,
+    },
+    sortBy: "order",
+    cardMediaMode: {}, // id -> 'photo' | 'dim'
+    compareIds: [],
+    compareDimIdx: {}, // id -> index in dim_diagrams
+    diffOnly: false,
+    matrixSort: { key: "order", dir: 1 },
+    lightbox: { items: [], idx: 0 },
+    detailId: null,
+    detailImgIdx: 0,
+  };
+
+  // ---------- Helpers ----------
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function esc(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function nl2br(str) {
+    return esc(str).replace(/\n/g, "<br>");
+  }
+
+  function statusBadge(t) {
+    const cls =
+      t.status_code === "discontinued"
+        ? "badge-discontinued"
+        : t.status_code === "updated"
+        ? "badge-updated"
+        : "badge-active";
+    return `<span class="badge ${cls}">${esc(t.status)}</span>`;
+  }
+
+  function getTent(id) {
+    return state.tents.find((t) => t.id === id);
+  }
+
+  function getAllImagesForTent(t) {
+    const items = [];
+    (t.images?.dim_diagrams || []).forEach((d) => {
+      items.push({ src: d.src, label: `${t.display_name}｜${d.label}`, shortLabel: "尺寸圖", isDim: true });
+    });
+    if (t.images?.photo) {
+      items.push({ src: t.images.photo, label: `${t.display_name}｜官方外觀圖`, shortLabel: "官方外觀", isDim: false });
+    }
+    if (t.images?.field_photo && t.images.field_photo !== t.images.photo) {
+      items.push({ src: t.images.field_photo, label: `${t.display_name}｜實拍參考圖`, shortLabel: "實拍參考", isDim: false });
+    }
+    return items;
+  }
+
+  function fmtDims(t) {
+    if (t.length_cm && t.width_cm && t.height_cm) {
+      return `${t.length_cm} × ${t.width_cm} × ${t.height_cm} cm`;
+    }
+    return t.size_setup || "—";
+  }
+
+  function fmtWeight(t) {
+    return t.weight_kg != null ? `${t.weight_kg} kg` : t.weight_total || "—";
+  }
+
+  function fmtWaterproof(t) {
+    if (t.waterproof_mm) return `${t.waterproof_mm.toLocaleString()} mm`;
+    if (t.is_tc) return "TC 撥水加工";
+    return t.waterproof || "—";
+  }
+
+  function saveCompareIds() {
+    try {
+      localStorage.setItem(STORAGE_COMPARE, JSON.stringify(state.compareIds));
+    } catch (_) {}
+  }
+
+  // ---------- Lightbox ----------
+  function openLightbox(items, startIdx = 0) {
+    if (!items || !items.length) return;
+    state.lightbox = { items, idx: Math.max(0, Math.min(startIdx, items.length - 1)) };
+    renderLightbox();
+    $("#lightbox").classList.add("open");
+    $("#lightbox").setAttribute("aria-hidden", "false");
+  }
+
+  function closeLightbox() {
+    $("#lightbox").classList.remove("open");
+    $("#lightbox").setAttribute("aria-hidden", "true");
+  }
+
+  function renderLightbox() {
+    const { items, idx } = state.lightbox;
+    const cur = items[idx];
+    if (!cur) return;
+    $("#lightbox-img").src = cur.src;
+    $("#lightbox-img").alt = cur.label;
+    $("#lightbox-caption").textContent = `${cur.label}（${idx + 1} / ${items.length}）`;
+    $("#lightbox-prev").style.display = items.length > 1 ? "" : "none";
+    $("#lightbox-next").style.display = items.length > 1 ? "" : "none";
+  }
+
+  // ---------- View Switching ----------
+  function switchView(view) {
+    state.activeView = view;
+    $$(".nav-tab").forEach((btn) => {
+      const on = btn.dataset.view === view;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $$(".view-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === `view-${view}`);
+    });
+    renderDock();
+    if (view === "compare") renderCompare();
+    if (view === "matrix") renderMatrix();
+    if (view === "audit") renderAudit();
+  }
+
+  // ---------- Compare Selection ----------
+  function toggleCompare(id) {
+    const idx = state.compareIds.indexOf(id);
+    if (idx >= 0) {
+      state.compareIds.splice(idx, 1);
+    } else {
+      if (state.compareIds.length >= 4) {
+        alert("並列比較最多支援同時比較 4 頂帳篷，請先移除其中一頂。");
+        return;
+      }
+      state.compareIds.push(id);
+    }
+    saveCompareIds();
+    updateCounts();
+    renderCatalog();
+    renderDock();
+    if (state.activeView === "compare") renderCompare();
+    if (state.detailId === id) updateDetailCompareBtn();
+  }
+
+  function updateCounts() {
+    $("#count-catalog").textContent = state.tents.length;
+    $("#count-compare").textContent = state.compareIds.length;
+    const totalDisc = state.tents.reduce((s, t) => s + (t.discrepancies?.length || 0), 0);
+    $("#count-audit").textContent = `${totalDisc} 項`;
+  }
+
+  function renderDock() {
+    const dock = $("#compare-dock");
+    if (state.activeView === "compare" || state.compareIds.length === 0) {
+      dock.classList.add("hidden");
+      return;
+    }
+    dock.classList.remove("hidden");
+    $("#dock-items").innerHTML = state.compareIds
+      .map((id) => {
+        const t = getTent(id);
+        if (!t) return "";
+        return `
+          <span class="dock-chip">
+            <img src="${esc(t.images.photo)}" alt="" />
+            <span>${esc(t.brand)} ${esc(t.display_name.split("（")[0])}</span>
+            <button type="button" data-remove-dock="${esc(id)}" aria-label="移除">×</button>
+          </span>`;
+      })
+      .join("");
+  }
+
+  // ---------- Header & Category Pills ----------
+  function renderHeader() {
+    const m = state.meta;
+    $("#header-meta").textContent = `共 ${state.tents.length} 頂候選帳篷・來源分頁：${m.sheet_tab || "規格總表"}・最後更新：${m.updated_at || "—"}`;
+    const sheetLink = $("#sheet-link");
+    sheetLink.href = m.spreadsheet_url || "#";
+
+    const cats = ["全部", ...Array.from(new Set(state.tents.map((t) => t.category)))];
+    $("#category-pills").innerHTML = cats
+      .map((c) => `<button class="pill ${state.category === c ? "active" : ""}" data-cat="${esc(c)}" type="button">${esc(c)}</button>`)
+      .join("");
+  }
+
+  // ---------- Filtered & Sorted List ----------
+  function getFilteredTents() {
+    const q = state.search.trim().toLowerCase();
+    let list = state.tents.filter((t) => {
+      if (state.category !== "全部" && t.category !== state.category) return false;
+      if (state.filters.tc && !t.is_tc) return false;
+      if (state.filters.inner && !t.inner_included) return false;
+      if (state.filters.stove && t.stove_hole_bool !== true) return false;
+      if (state.filters.activeOnly && t.status_code === "discontinued") return false;
+      if (q) {
+        const hay = [
+          t.brand, t.brand_full, t.display_name, t.model, t.model_code,
+          t.category, t.tc_label, t.material_fly, t.user_pros, t.user_cons, t.notes,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const sortMap = {
+      order: (a, b) => a.order - b.order,
+      "weight-asc": (a, b) => (a.weight_kg ?? 999) - (b.weight_kg ?? 999),
+      "weight-desc": (a, b) => (b.weight_kg ?? -1) - (a.weight_kg ?? -1),
+      "length-asc": (a, b) => (a.length_cm ?? 9999) - (b.length_cm ?? 9999),
+      "height-desc": (a, b) => (b.height_cm ?? -1) - (a.height_cm ?? -1),
+      "price-asc": (a, b) => (a.price_twd_sort ?? 999999) - (b.price_twd_sort ?? 999999),
+    };
+    list.sort(sortMap[state.sortBy] || sortMap.order);
+    return list;
+  }
+
+  // ---------- View 1: Catalog ----------
+  function renderCatalog() {
+    const list = getFilteredTents();
+    $("#filter-summary").textContent = `顯示 ${list.length} / ${state.tents.length} 頂帳篷`;
+
+    if (!list.length) {
+      $("#catalog-grid").innerHTML = `<div class="empty-state" style="grid-column:1/-1;">找不到符合篩選條件的帳篷，請調整關鍵字或條件。</div>`;
+      return;
+    }
+
+    $("#catalog-grid").innerHTML = list
+      .map((t) => {
+        const mode = state.cardMediaMode[t.id] || (state.filters.globalDim ? "dim" : "photo");
+        const dimSrc = t.images?.dim_diagrams?.[0]?.src || t.images.photo;
+        const imgSrc = mode === "dim" ? dimSrc : t.images.photo;
+        const isComp = state.compareIds.includes(t.id);
+        const dimCount = (t.images?.dim_diagrams || []).length;
+        const discCount = (t.discrepancies || []).length;
+        const noteText = t.user_pros || t.notes || "";
+
+        return `
+          <article class="tent-card ${isComp ? "is-compared" : ""}">
+            <div class="card-media" data-zoom-tent="${esc(t.id)}" data-zoom-mode="${mode}">
+              <div class="media-status">
+                ${statusBadge(t)}
+              </div>
+              <div class="media-toggle" onclick="event.stopPropagation()">
+                <button type="button" class="${mode === "photo" ? "active" : ""}" data-card-mode="${esc(t.id)}:photo">外觀</button>
+                <button type="button" class="${mode === "dim" ? "active" : ""}" data-card-mode="${esc(t.id)}:dim">尺寸圖${dimCount > 1 ? `(${dimCount})` : ""}</button>
+              </div>
+              <img src="${esc(imgSrc)}" alt="${esc(t.display_name)}" loading="lazy" />
+              <span class="media-zoom-hint">${mode === "dim" ? "點圖放大尺寸圖" : "點圖放大檢視"}</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-kicker">
+                <span class="card-brand">${esc(t.brand)}</span>
+                <span class="mono">${esc(t.model_code.split("（")[0])}</span>
+              </div>
+              <h2 class="card-title">${esc(t.display_name)}</h2>
+
+              <div class="card-tags">
+                <span class="badge badge-neutral">${esc(t.category)}</span>
+                <span class="badge ${t.is_tc ? "badge-tc" : "badge-neutral"}">${esc(t.tc_label)}</span>
+                ${t.inner_included ? `<span class="badge badge-active">標配內帳</span>` : `<span class="badge badge-neutral">內帳另購/無</span>`}
+                ${t.stove_hole_bool === true ? `<span class="badge badge-stove">🔥 柴爐孔</span>` : ""}
+                ${discCount > 0 ? `<span class="badge badge-warn">原廠查證 ${discCount} 筆提醒</span>` : ""}
+              </div>
+
+              <div class="spec-mini-grid">
+                <div class="spec-mini-item">
+                  <span class="spec-mini-label">展開尺寸（長×寬×高）</span>
+                  <span class="spec-mini-val mono">${esc(fmtDims(t))}</span>
+                </div>
+                <div class="spec-mini-item">
+                  <span class="spec-mini-label">總重量（含內帳計）</span>
+                  <span class="spec-mini-val mono">${esc(fmtWeight(t))}</span>
+                </div>
+                <div class="spec-mini-item">
+                  <span class="spec-mini-label">耐水壓／防護</span>
+                  <span class="spec-mini-val mono">${esc(fmtWaterproof(t))}</span>
+                </div>
+                <div class="spec-mini-item">
+                  <span class="spec-mini-label">原廠／參考價格</span>
+                  <span class="spec-mini-val" title="${esc(t.price_tw_short)}">${esc(t.price_official_short)}</span>
+                </div>
+              </div>
+
+              ${noteText ? `<div class="card-note-preview">${esc(noteText.replace(/\n/g, " · "))}</div>` : ""}
+
+              <div class="card-footer">
+                <button class="btn btn-sm" type="button" data-open-detail="${esc(t.id)}">完整規格與尺寸圖</button>
+                <button class="btn btn-sm ${isComp ? "btn-primary" : ""}" type="button" data-toggle-compare="${esc(t.id)}">
+                  ${isComp ? "✓ 已加入比較" : "＋ 加入比較"}
+                </button>
+              </div>
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
+  // ---------- View 2: Side-by-Side Comparison ----------
+  function renderCompare() {
+    const selected = state.compareIds.map(getTent).filter(Boolean);
+
+    // Slots
+    const slotsEl = $("#compare-slots");
+    slotsEl.innerHTML = selected
+      .map((t, i) => {
+        const opts = state.tents
+          .map((opt) => {
+            const disabled = opt.id !== t.id && state.compareIds.includes(opt.id) ? "disabled" : "";
+            return `<option value="${esc(opt.id)}" ${opt.id === t.id ? "selected" : ""} ${disabled}>${esc(opt.brand)} — ${esc(opt.display_name)}</option>`;
+          })
+          .join("");
+        return `
+          <div class="compare-slot">
+            <span class="slot-num">${i + 1}</span>
+            <select data-slot-index="${i}" aria-label="選擇比較帳篷 ${i + 1}">${opts}</select>
+            ${selected.length > 2 ? `<button class="slot-remove" data-remove-slot="${i}" type="button" title="移除此欄">×</button>` : ""}
+          </div>`;
+      })
+      .join("");
+
+    $("#add-slot-btn").disabled = selected.length >= 4 || selected.length >= state.tents.length;
+
+    if (selected.length < 2) {
+      $("#compare-scale-wrap").innerHTML = "";
+      $("#compare-table-wrap").innerHTML = `<div class="empty-state">請至少選擇 2 頂帳篷進行並列比較，或點選上方「快速比較組合」。</div>`;
+      return;
+    }
+
+    // Visual Scale Comparison Bars
+    const metrics = [
+      { key: "length_cm", label: "展開長度 (cm)", unit: "cm", best: "min", bestLabel: "最短好搭" },
+      { key: "width_cm", label: "展開寬度 (cm)", unit: "cm", best: "max", bestLabel: "最寬敞" },
+      { key: "height_cm", label: "最高高度 (cm)", unit: "cm", best: "max", bestLabel: "最高挑" },
+      { key: "weight_kg", label: "總重量 (kg)", unit: "kg", best: "min", bestLabel: "最輕" },
+    ];
+
+    $("#compare-scale-wrap").innerHTML = `
+      <div class="scale-card">
+        <h3>
+          <span>尺寸與重量比例直觀對照</span>
+          <span style="font-size:0.78rem;font-weight:400;color:var(--ink-muted);">所有數值皆已依原廠規格與尺寸圖校正</span>
+        </h3>
+        <div class="scale-grid">
+          ${metrics
+            .map((m) => {
+              const vals = selected.map((t) => t[m.key]).filter((v) => typeof v === "number");
+              const maxV = Math.max(...vals, 1);
+              const bestV = vals.length ? (m.best === "min" ? Math.min(...vals) : Math.max(...vals)) : null;
+              return `
+                <div class="scale-metric">
+                  <div class="scale-metric-title">
+                    <span>${m.label}</span>
+                  </div>
+                  ${selected
+                    .map((t, idx) => {
+                      const v = t[m.key];
+                      const pct = typeof v === "number" ? Math.max(8, Math.round((v / maxV) * 100)) : 0;
+                      const isBest = typeof v === "number" && v === bestV && vals.length > 1;
+                      return `
+                        <div class="scale-bar-row">
+                          <div class="scale-bar-label">
+                            <span class="scale-bar-name">${esc(t.display_name.split("（")[0])}${isBest ? `<span class="best-pill">${m.bestLabel}</span>` : ""}</span>
+                            <span class="mono">${v != null ? `${v} ${m.unit}` : "—"}</span>
+                          </div>
+                          <div class="scale-bar-track">
+                            <div class="scale-bar-fill c${(idx % 4) + 1}" style="width:${pct}%"></div>
+                          </div>
+                        </div>`;
+                    })
+                    .join("")}
+                </div>`;
+            })
+            .join("")}
+        </div>
+      </div>`;
+
+    // Comparison Table Rows
+    const sections = [
+      {
+        title: "一、尺寸圖與空間規格",
+        rows: [
+          {
+            label: "原廠尺寸圖（二/三視圖）",
+            alwaysShow: true,
+            render: (t) => {
+              const dims = t.images?.dim_diagrams || [];
+              if (!dims.length) return "—";
+              const idx = Math.min(state.compareDimIdx[t.id] || 0, dims.length - 1);
+              const cur = dims[idx];
+              const tabs =
+                dims.length > 1
+                  ? `<div class="compare-dim-tabs">${dims
+                      .map(
+                        (d, di) =>
+                          `<button type="button" class="${di === idx ? "active" : ""}" data-comp-dim="${esc(t.id)}:${di}">圖 ${di + 1}</button>`
+                      )
+                      .join("")}</div>`
+                  : "";
+              return `
+                <div class="compare-dim-box">
+                  <img class="compare-dim-img" src="${esc(cur.src)}" alt="${esc(cur.label)}" data-zoom-tent="${esc(t.id)}" data-zoom-idx="${idx}" />
+                  <div style="font-size:0.75rem;color:var(--ink-muted);">${esc(cur.label)}</div>
+                  ${tabs}
+                </div>`;
+            },
+          },
+          { label: "展開尺寸", key: "size_setup", mono: true },
+          { label: "展開長 × 寬 × 高", value: (t) => fmtDims(t), mono: true },
+          { label: "搭帳總長（含拉繩筆記）", key: "user_length_note" },
+          { label: "開口 / 前門高度", key: "door_height" },
+          { label: "內帳配置與尺寸", value: (t) => `${t.inner_tent}\n尺寸：${t.size_inner}` },
+          { label: "收納尺寸", key: "size_packed", mono: true },
+        ],
+      },
+      {
+        title: "二、基本定位與售價",
+        rows: [
+          { label: "品牌 / 型號代碼", value: (t) => `${t.brand}\n${t.model_code}` },
+          { label: "販售狀態", render: (t) => statusBadge(t), rawVal: (t) => t.status },
+          { label: "帳篷形式", key: "type_detail" },
+          { label: "官方建議人數", key: "capacity" },
+          { label: "原廠定價", key: "price_official" },
+          { label: "台灣參考售價", key: "price_tw" },
+        ],
+      },
+      {
+        title: "三、重量、材質與配件",
+        rows: [
+          {
+            label: "總重量（含內帳比較基準）",
+            value: (t) => fmtWeight(t),
+            mono: true,
+            highlightBest: "minNum",
+            numVal: (t) => t.weight_kg,
+          },
+          { label: "原廠重量明細", value: (t) => t.weight_breakdown || t.weight_total },
+          { label: "布料類型（TC / 化纖）", key: "tc_label" },
+          { label: "外帳材質與加工", key: "material_fly" },
+          { label: "內帳與底布材質", key: "material_inner_floor" },
+          {
+            label: "耐水壓",
+            key: "waterproof",
+            highlightBest: "maxNum",
+            numVal: (t) => t.waterproof_mm,
+          },
+          { label: "營柱材質與規格", key: "material_pole" },
+          { label: "營釘數量", key: "pegs" },
+          { label: "配件內容", key: "accessories" },
+          { label: "柴爐煙囪孔", key: "stove_hole" },
+        ],
+      },
+      {
+        title: "四、個人心得與原廠查證",
+        rows: [
+          { label: "我的優點筆記", value: (t) => t.user_pros || "（原表未填）" },
+          { label: "我的缺點筆記", value: (t) => t.user_cons || "（原表未填）" },
+          {
+            label: "原廠查證修正項目",
+            render: (t) =>
+              t.discrepancies?.length
+                ? `<ul style="margin:0;padding-left:16px;font-size:0.8rem;color:#6e400b;">${t.discrepancies
+                    .map((d) => `<li>${esc(d)}</li>`)
+                    .join("")}</ul>`
+                : "與原廠規格一致",
+            rawVal: (t) => (t.discrepancies || []).join(";"),
+          },
+          {
+            label: "官方頁面連結",
+            alwaysShow: true,
+            render: (t) =>
+              `<div style="display:flex;flex-direction:column;gap:6px;">
+                <a class="btn btn-sm" href="${esc(t.official_url)}" target="_blank" rel="noopener">開啟原廠官網 ↗</a>
+                <button class="btn btn-sm btn-ghost" type="button" data-open-detail="${esc(t.id)}">開啟完整規格表</button>
+              </div>`,
+          },
+        ],
+      },
+    ];
+
+    const thead = `
+      <thead>
+        <tr>
+          <th class="row-label">規格項目</th>
+          ${selected
+            .map(
+              (t, idx) => `
+            <th>
+              <div class="compare-head-card">
+                <img class="compare-head-photo" src="${esc(t.images.photo)}" alt="${esc(t.display_name)}" data-zoom-tent="${esc(t.id)}" data-zoom-mode="photo" />
+                <div>
+                  <div class="card-kicker">
+                    <span class="card-brand">${esc(t.brand)}</span>
+                    <span class="slot-num" style="width:19px;height:19px;font-size:0.7rem;">${idx + 1}</span>
+                  </div>
+                  <div style="font-size:0.95rem;font-weight:700;margin-top:2px;">${esc(t.display_name)}</div>
+                </div>
+              </div>
+            </th>`
+            )
+            .join("")}
+        </tr>
+      </thead>`;
+
+    let tbody = "<tbody>";
+    sections.forEach((sec) => {
+      const renderedRows = [];
+      sec.rows.forEach((row) => {
+        const rawVals = selected.map((t) => {
+          if (row.rawVal) return row.rawVal(t);
+          if (row.value) return row.value(t);
+          if (row.key) return t[row.key] ?? "";
+          return "";
+        });
+        const uniqueVals = new Set(rawVals.map((v) => String(v).trim()));
+        const isDiff = uniqueVals.size > 1;
+        if (state.diffOnly && !row.alwaysShow && !isDiff) return;
+
+        let bestNum = null;
+        if (row.highlightBest && row.numVal) {
+          const nums = selected.map(row.numVal).filter((n) => typeof n === "number");
+          if (nums.length > 1) {
+            bestNum = row.highlightBest === "minNum" ? Math.min(...nums) : Math.max(...nums);
+          }
+        }
+
+        renderedRows.push(`
+          <tr class="${isDiff && !row.alwaysShow ? "diff-row" : ""}">
+            <td class="row-label">${esc(row.label)}</td>
+            ${selected
+              .map((t, i) => {
+                const isBest = bestNum !== null && row.numVal(t) === bestNum;
+                const content = row.render ? row.render(t) : nl2br(rawVals[i] || "—");
+                return `<td class="${row.mono ? "mono" : ""} ${isBest ? "cell-highlight" : ""}">${content}</td>`;
+              })
+              .join("")}
+          </tr>`);
+      });
+
+      if (renderedRows.length) {
+        tbody += `<tr class="section-row"><td colspan="${selected.length + 1}">${esc(sec.title)}</td></tr>`;
+        tbody += renderedRows.join("");
+      }
+    });
+    tbody += "</tbody>";
+
+    $("#compare-table-wrap").innerHTML = `<table class="compare-table">${thead}${tbody}</table>`;
+  }
+
+  // ---------- View 3: Full Matrix Table ----------
+  function renderMatrix() {
+    const cols = [
+      { key: "display_name", label: "帳篷型號", sticky: true },
+      { key: "dim", label: "原廠尺寸圖", noSort: true },
+      { key: "status", label: "狀態" },
+      { key: "category", label: "形式" },
+      { key: "capacity", label: "建議人數" },
+      { key: "length_cm", label: "長 (cm)" },
+      { key: "width_cm", label: "寬 (cm)" },
+      { key: "height_cm", label: "高 (cm)" },
+      { key: "weight_kg", label: "總重 (kg)" },
+      { key: "tc_label", label: "布料類型" },
+      { key: "waterproof_mm", label: "耐水壓 (mm)" },
+      { key: "inner_included", label: "內帳" },
+      { key: "pegs", label: "營釘" },
+      { key: "price_official_short", label: "原廠定價" },
+      { key: "price_tw_short", label: "台灣參考價" },
+    ];
+
+    const list = [...state.tents];
+    const { key, dir } = state.matrixSort;
+    list.sort((a, b) => {
+      const av = a[key];
+      const bv = b[key];
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      if (typeof av === "number" && typeof bv === "number") return (av - bv) * dir;
+      return String(av).localeCompare(String(bv), "zh-Hant") * dir;
+    });
+
+    const thead = `<thead><tr>${cols
+      .map((c) => {
+        const arrow = !c.noSort && key === c.key ? (dir === 1 ? " ↑" : " ↓") : "";
+        return `<th class="${c.sticky ? "sticky-col" : ""}" ${c.noSort ? "" : `data-msort="${c.key}"`}>${esc(c.label)}${arrow}</th>`;
+      })
+      .join("")}</tr></thead>`;
+
+    const tbody = `<tbody>${list
+      .map((t) => {
+        const isComp = state.compareIds.includes(t.id);
+        const dimSrc = t.images?.dim_diagrams?.[0]?.src || "";
+        return `
+          <tr>
+            <td class="sticky-col">
+              <div style="font-size:0.72rem;font-weight:700;color:var(--pine);">${esc(t.brand)}</div>
+              <a href="javascript:void(0)" data-open-detail="${esc(t.id)}" style="font-weight:700;color:var(--ink);">${esc(t.display_name)}</a>
+              <div style="margin-top:6px;">
+                <button class="btn btn-sm ${isComp ? "btn-primary" : ""}" style="padding:3px 8px;font-size:0.73rem;" type="button" data-toggle-compare="${esc(t.id)}">${isComp ? "✓ 比較中" : "＋比較"}</button>
+              </div>
+            </td>
+            <td>${dimSrc ? `<img class="matrix-thumb" src="${esc(dimSrc)}" alt="尺寸圖" data-zoom-tent="${esc(t.id)}" data-zoom-idx="0" />` : "—"}</td>
+            <td>${statusBadge(t)}</td>
+            <td>${esc(t.category)}</td>
+            <td>${esc(t.capacity.split("（")[0])}</td>
+            <td class="mono">${t.length_cm ?? "—"}</td>
+            <td class="mono">${t.width_cm ?? "—"}</td>
+            <td class="mono">${t.height_cm ?? "—"}</td>
+            <td class="mono">${t.weight_kg ?? "—"}</td>
+            <td>${esc(t.tc_label)}</td>
+            <td class="mono">${t.waterproof_mm ? `${t.waterproof_mm} mm` : t.is_tc ? "TC 撥水" : "—"}</td>
+            <td>${t.inner_included ? "標配" : "另購/無"}</td>
+            <td>${esc(t.pegs)}</td>
+            <td>${esc(t.price_official_short)}</td>
+            <td>${esc(t.price_tw_short)}</td>
+          </tr>`;
+      })
+      .join("")}</tbody>`;
+
+    $("#matrix-table").innerHTML = thead + tbody;
+  }
+
+  // ---------- View 4: Audit / Discrepancies ----------
+  function renderAudit() {
+    $("#audit-grid").innerHTML = state.tents
+      .map((t) => {
+        const items = t.discrepancies || [];
+        return `
+          <div class="audit-card">
+            <div class="audit-card-head">
+              <div>
+                <div class="card-kicker"><span class="card-brand">${esc(t.brand)}</span> <span class="mono">${esc(t.model_code.split("（")[0])}</span></div>
+                <h3 style="margin:3px 0 0;font-size:1rem;">${esc(t.display_name)}</h3>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+                ${statusBadge(t)}
+                <button class="btn btn-sm" type="button" data-open-detail="${esc(t.id)}">看規格</button>
+              </div>
+            </div>
+            <ul class="audit-list">
+              ${items.length ? items.map((d) => `<li>${esc(d)}</li>`).join("") : "<li>所有核心規格皆與原廠一致。</li>"}
+            </ul>
+            ${t.official_url ? `<div style="margin-top:10px;font-size:0.78rem;"><a href="${esc(t.official_url)}" target="_blank" rel="noopener">查證來源：${esc(t.official_url)} ↗</a></div>` : ""}
+          </div>`;
+      })
+      .join("");
+  }
+
+  // ---------- Detail Modal ----------
+  function updateDetailCompareBtn() {
+    const btn = $("#detail-compare-btn");
+    const isComp = state.compareIds.includes(state.detailId);
+    btn.textContent = isComp ? "✓ 已在比較清單" : "＋ 加入比較";
+    btn.classList.toggle("btn-clay", isComp);
+    btn.classList.toggle("btn-primary", !isComp);
+  }
+
+  function openDetail(id) {
+    const t = getTent(id);
+    if (!t) return;
+    state.detailId = id;
+    state.detailImgIdx = 0;
+
+    $("#detail-kicker").innerHTML = `<span class="card-brand">${esc(t.brand_full)}</span> <span class="mono">${esc(t.model_code)}</span> ${statusBadge(t)}`;
+    $("#detail-title").textContent = t.display_name;
+    updateDetailCompareBtn();
+
+    const imgs = getAllImagesForTent(t);
+    const curImg = imgs[0];
+
+    $("#detail-body").innerHTML = `
+      <div class="detail-gallery">
+        <div class="gallery-stage" id="detail-stage">
+          <img id="detail-main-img" src="${esc(curImg?.src || "")}" alt="${esc(curImg?.label || "")}" />
+        </div>
+        <div class="gallery-caption">
+          <span id="detail-img-caption">${esc(curImg?.label || "")}</span>
+          <span>點圖全螢幕放大檢視</span>
+        </div>
+        <div class="gallery-tabs" id="detail-gallery-tabs">
+          ${imgs
+            .map(
+              (im, idx) =>
+                `<button type="button" class="pill ${idx === 0 ? "active" : ""}" data-detail-img="${idx}">${im.isDim ? `📐 尺寸圖 ${idx + 1}` : `⛺ ${im.shortLabel}`}</button>`
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="detail-spec-grid">
+        <div class="spec-group">
+          <h4>尺寸與空間</h4>
+          <dl class="spec-dl">
+            <dt>展開尺寸</dt><dd class="mono">${esc(t.size_setup)}</dd>
+            <dt>搭帳長備註</dt><dd>${esc(t.user_length_note)}</dd>
+            <dt>開口／門高</dt><dd>${esc(t.door_height)}</dd>
+            <dt>內帳配置</dt><dd>${esc(t.inner_tent)}</dd>
+            <dt>內帳尺寸</dt><dd>${esc(t.size_inner)}</dd>
+            ${t.size_vestibule ? `<dt>前庭／前門</dt><dd>${esc(t.size_vestibule)}</dd>` : ""}
+            <dt>收納尺寸</dt><dd class="mono">${esc(t.size_packed)}</dd>
+          </dl>
+        </div>
+
+        <div class="spec-group">
+          <h4>重量、售價與定位</h4>
+          <dl class="spec-dl">
+            <dt>帳篷形式</dt><dd>${esc(t.type_detail)}</dd>
+            <dt>建議人數</dt><dd>${esc(t.capacity)}</dd>
+            <dt>總重量</dt><dd>${esc(t.weight_total)}</dd>
+            ${t.weight_breakdown ? `<dt>重量拆分</dt><dd>${esc(t.weight_breakdown)}</dd>` : ""}
+            <dt>原廠定價</dt><dd>${esc(t.price_official)}</dd>
+            <dt>台灣參考價</dt><dd>${esc(t.price_tw)}</dd>
+          </dl>
+        </div>
+
+        <div class="spec-group">
+          <h4>布料材質與防護</h4>
+          <dl class="spec-dl">
+            <dt>布料分類</dt><dd>${esc(t.tc_label)}</dd>
+            <dt>外帳材質</dt><dd>${esc(t.material_fly)}</dd>
+            <dt>內帳材質</dt><dd>${esc(t.material_inner)}</dd>
+            <dt>底布材質</dt><dd>${esc(t.material_floor)}</dd>
+            <dt>耐水壓</dt><dd>${esc(t.waterproof)}</dd>
+            <dt>柴爐煙囪孔</dt><dd>${esc(t.stove_hole)}</dd>
+          </dl>
+        </div>
+
+        <div class="spec-group">
+          <h4>營柱與配件</h4>
+          <dl class="spec-dl">
+            <dt>營柱規格</dt><dd>${esc(t.material_pole)}</dd>
+            <dt>附屬營釘</dt><dd>${esc(t.pegs)}</dd>
+            <dt>完整配件</dt><dd>${esc(t.accessories)}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="pros-cons-grid">
+        <div class="pros-box">
+          <h4>👍 我的優點筆記</h4>
+          <p>${esc(t.user_pros || "（原表未填）")}</p>
+        </div>
+        <div class="cons-box">
+          <h4>👎 我的缺點筆記</h4>
+          <p>${esc(t.user_cons || "（原表未填）")}</p>
+        </div>
+      </div>
+
+      ${
+        t.features?.length
+          ? `<div class="spec-group">
+              <h4>原廠主要特色</h4>
+              <ul style="margin:0;padding-left:18px;font-size:0.85rem;display:flex;flex-direction:column;gap:4px;">
+                ${t.features.map((f) => `<li>${esc(f)}</li>`).join("")}
+              </ul>
+            </div>`
+          : ""
+      }
+
+      ${
+        t.discrepancies?.length
+          ? `<div class="discrepancy-box">
+              <h4>⚠️ 原廠官網查證與原表修正</h4>
+              <ul>${t.discrepancies.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+            </div>`
+          : ""
+      }
+
+      ${t.notes ? `<div class="spec-group"><h4>補充說明</h4><p style="margin:0;font-size:0.84rem;color:var(--ink-secondary);">${esc(t.notes)}</p></div>` : ""}
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${t.official_url ? `<a class="btn btn-primary btn-sm" href="${esc(t.official_url)}" target="_blank" rel="noopener">前往原廠官網 ↗</a>` : ""}
+        ${t.ref_url && t.ref_url !== t.official_url ? `<a class="btn btn-sm" href="${esc(t.ref_url)}" target="_blank" rel="noopener">台灣參考頁面 ↗</a>` : ""}
+      </div>
+    `;
+
+    $("#detail-modal").classList.add("open");
+    $("#detail-modal").setAttribute("aria-hidden", "false");
+  }
+
+  function closeDetail() {
+    $("#detail-modal").classList.remove("open");
+    $("#detail-modal").setAttribute("aria-hidden", "true");
+    state.detailId = null;
+  }
+
+  // ---------- Exports & Markdown Copy ----------
+  function copyMarkdownComparison() {
+    const selected = state.compareIds.map(getTent).filter(Boolean);
+    if (selected.length < 2) return;
+    const rows = [
+      ["項目", ...selected.map((t) => `${t.brand} ${t.display_name}`)],
+      ["---", ...selected.map(() => "---")],
+      ["狀態", ...selected.map((t) => t.status)],
+      ["形式", ...selected.map((t) => t.category)],
+      ["人數", ...selected.map((t) => t.capacity.split("（")[0])],
+      ["展開尺寸", ...selected.map((t) => fmtDims(t))],
+      ["總重量", ...selected.map((t) => fmtWeight(t))],
+      ["布料類型", ...selected.map((t) => t.tc_label)],
+      ["耐水壓", ...selected.map((t) => fmtWaterproof(t))],
+      ["內帳", ...selected.map((t) => t.inner_tent)],
+      ["收納尺寸", ...selected.map((t) => t.size_packed)],
+      ["原廠定價", ...selected.map((t) => t.price_official_short)],
+      ["台灣參考價", ...selected.map((t) => t.price_tw_short)],
+      ["原廠連結", ...selected.map((t) => t.official_url || "—")],
+    ];
+    const md = rows.map((r) => `| ${r.map((c) => String(c).replace(/\|/g, "／").replace(/\n/g, " ")).join(" | ")} |`).join("\n");
+    navigator.clipboard.writeText(md).then(() => {
+      const btn = $("#copy-md-btn");
+      const orig = btn.textContent;
+      btn.textContent = "✓ 已複製 Markdown！";
+      setTimeout(() => (btn.textContent = orig), 1800);
+    });
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportCSV() {
+    const headers = [
+      "id", "品牌", "型號名稱", "型號代碼", "狀態", "形式", "建議人數",
+      "展開長度cm", "展開寬度cm", "最高高度cm", "展開尺寸", "開口高度",
+      "內帳配置", "內帳尺寸", "收納尺寸", "總重量kg", "重量明細",
+      "布料類型", "外帳材質", "內帳底布材質", "耐水壓", "營柱規格",
+      "營釘", "柴爐孔", "原廠定價", "台灣參考價", "優點", "缺點", "原廠連結",
+    ];
+    const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [headers.map(csvCell).join(",")];
+    state.tents.forEach((t) => {
+      lines.push(
+        [
+          t.id, t.brand, t.display_name, t.model_code, t.status, t.category, t.capacity,
+          t.length_cm, t.width_cm, t.height_cm, t.size_setup, t.door_height,
+          t.inner_tent, t.size_inner, t.size_packed, t.weight_kg, t.weight_total,
+          t.tc_label, t.material_fly, t.material_inner_floor, t.waterproof, t.material_pole,
+          t.pegs, t.stove_hole, t.price_official, t.price_tw, t.user_pros, t.user_cons, t.official_url,
+        ]
+          .map(csvCell)
+          .join(",")
+      );
+    });
+    downloadFile("tent-specs.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+  }
+
+  // ---------- Optional Live Published Sheet CSV Loader ----------
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ",") {
+          row.push(cell);
+          cell = "";
+        } else if (ch === "\r" && next === "\n") {
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = "";
+          i++;
+        } else if (ch === "\n") {
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    if (cell.length || row.length) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  async function loadFromPublishedCSV(url) {
+    const statusEl = $("#csv-status");
+    statusEl.textContent = "載入中...";
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      const rows = parseCSV(text).filter((r) => r.some((c) => c.trim()));
+      if (rows.length < 2) throw new Error("CSV 沒有資料列");
+      const head = rows[0].map((h) => h.trim());
+      const col = (r, name) => {
+        const i = head.indexOf(name);
+        return i >= 0 ? (r[i] || "").trim() : "";
+      };
+      const toNum = (s) => {
+        const m = String(s || "").match(/[\d.]+/);
+        return m ? parseFloat(m[0]) : null;
+      };
+      const parsed = rows.slice(1).map((r, idx) => {
+        const id = col(r, "id") || `sheet-tent-${idx + 1}`;
+        const existing = getTent(id);
+        const photoUrl = col(r, "外觀圖網址") || existing?.images?.photo || "";
+        const dimUrl = col(r, "尺寸圖網址") || existing?.images?.dim_diagrams?.[0]?.src || "";
+        const dim2Url = col(r, "尺寸圖2網址");
+        const dims = [];
+        if (dimUrl) dims.push({ src: dimUrl, label: "原廠尺寸圖" });
+        if (dim2Url) dims.push({ src: dim2Url, label: "原廠尺寸圖 2" });
+        const st = col(r, "販售狀態") || "販售中";
+        const status_code = st.includes("停產") || st.includes("完售") ? "discontinued" : st.includes("升級") ? "updated" : "active";
+        return {
+          ...(existing || {}),
+          order: idx + 1,
+          id,
+          brand: col(r, "品牌") || existing?.brand || "—",
+          brand_full: col(r, "品牌") || existing?.brand_full || "—",
+          display_name: col(r, "型號名稱") || existing?.display_name || id,
+          model_code: col(r, "型號代碼") || "—",
+          status: st,
+          status_code,
+          category: col(r, "帳篷形式") || "其他",
+          type_detail: col(r, "帳篷形式") || "—",
+          capacity: col(r, "建議人數") || "—",
+          price_official: col(r, "原廠定價") || "—",
+          price_official_short: col(r, "原廠定價") || "—",
+          price_tw: col(r, "台灣參考售價") || "—",
+          price_tw_short: col(r, "台灣參考售價") || "—",
+          price_twd_sort: toNum(col(r, "台灣參考售價")) || existing?.price_twd_sort || 999999,
+          size_setup: col(r, "展開尺寸 (cm)") || "—",
+          length_cm: toNum(col(r, "展開長度 (cm)")),
+          width_cm: toNum(col(r, "展開寬度 (cm)")),
+          height_cm: toNum(col(r, "最高高度 (cm)")),
+          door_height: col(r, "開口/前門高度") || "—",
+          inner_tent: col(r, "內帳配置") || "—",
+          size_inner: col(r, "內帳尺寸") || "—",
+          size_packed: col(r, "收納尺寸 (cm)") || "—",
+          weight_kg: toNum(col(r, "總重量 (kg)")),
+          weight_total: col(r, "重量明細") || "—",
+          is_tc: (col(r, "TC棉外帳") || "").includes("是"),
+          tc_label: col(r, "布料類型") || "—",
+          material_fly: col(r, "外帳材質與加工") || "—",
+          material_inner_floor: col(r, "內帳與底布材質") || "—",
+          waterproof: col(r, "耐水壓") || "—",
+          waterproof_mm: toNum(col(r, "耐水壓")),
+          material_pole: col(r, "營柱材質與規格") || "—",
+          pegs: col(r, "營釘數量") || "—",
+          accessories: col(r, "配件內容") || "—",
+          stove_hole: col(r, "柴爐煙囪孔") || "—",
+          stove_hole_bool: (col(r, "柴爐煙囪孔") || "").startsWith("有"),
+          inner_included: (col(r, "內帳配置") || "").includes("標配"),
+          user_pros: col(r, "我的優點筆記"),
+          user_cons: col(r, "我的缺點筆記"),
+          discrepancies: col(r, "原廠查證與原表修正") ? col(r, "原廠查證與原表修正").split(/\n|；/).filter(Boolean) : [],
+          official_url: col(r, "原廠官網連結"),
+          ref_url: col(r, "台灣/參考連結"),
+          images: {
+            ...(existing?.images || {}),
+            photo: existing?.images?.photo || photoUrl,
+            dim_diagrams: existing?.images?.dim_diagrams?.length ? existing.images.dim_diagrams : dims,
+          },
+        };
+      });
+      state.tents = parsed;
+      state.meta.updated_at = `即時 CSV 同步 (${new Date().toLocaleTimeString()})`;
+      try { localStorage.setItem(STORAGE_CSV_URL, url); } catch (_) {}
+      renderAll();
+      statusEl.textContent = `✓ 已即時載入 ${parsed.length} 頂帳篷！`;
+    } catch (e) {
+      statusEl.textContent = `載入失敗：${e.message}（請確認該分頁已發佈為公開 CSV）`;
+    }
+  }
+
+  // ---------- Event Delegation ----------
+  function bindEvents() {
+    // Tabs
+    $$(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    // Search & Sort
+    $("#search-input").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderCatalog();
+    });
+    $("#sort-select").addEventListener("change", (e) => {
+      state.sortBy = e.target.value;
+      renderCatalog();
+    });
+
+    // Feature toggles
+    $("#feature-toggles").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      const key = btn.dataset.filter;
+      state.filters[key] = !state.filters[key];
+      btn.classList.toggle("toggle-active", state.filters[key]);
+      if (key === "globalDim") state.cardMediaMode = {};
+      renderCatalog();
+    });
+
+    // Category pills
+    $("#category-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      $$("#category-pills .pill").forEach((p) => p.classList.toggle("active", p.dataset.cat === state.category));
+      renderCatalog();
+    });
+
+    // Global clicks (cards, detail buttons, compare buttons, zoom, matrix sort, dock)
+    document.addEventListener("click", (e) => {
+      const modeBtn = e.target.closest("[data-card-mode]");
+      if (modeBtn) {
+        const [id, mode] = modeBtn.dataset.cardMode.split(":");
+        state.cardMediaMode[id] = mode;
+        renderCatalog();
+        return;
+      }
+
+      const compBtn = e.target.closest("[data-toggle-compare]");
+      if (compBtn) {
+        toggleCompare(compBtn.dataset.toggleCompare);
+        return;
+      }
+
+      const detailBtn = e.target.closest("[data-open-detail]");
+      if (detailBtn) {
+        openDetail(detailBtn.dataset.openDetail);
+        return;
+      }
+
+      const zoomEl = e.target.closest("[data-zoom-tent]");
+      if (zoomEl) {
+        const t = getTent(zoomEl.dataset.zoomTent);
+        if (!t) return;
+        const items = getAllImagesForTent(t);
+        let idx = 0;
+        if (zoomEl.dataset.zoomIdx != null) {
+          idx = parseInt(zoomEl.dataset.zoomIdx, 10) || 0;
+        } else if (zoomEl.dataset.zoomMode === "photo") {
+          const pi = items.findIndex((i) => !i.isDim);
+          idx = pi >= 0 ? pi : 0;
+        }
+        openLightbox(items, idx);
+        return;
+      }
+
+      const compDimBtn = e.target.closest("[data-comp-dim]");
+      if (compDimBtn) {
+        const [id, idx] = compDimBtn.dataset.compDim.split(":");
+        state.compareDimIdx[id] = parseInt(idx, 10) || 0;
+        renderCompare();
+        return;
+      }
+
+      const rmSlot = e.target.closest("[data-remove-slot]");
+      if (rmSlot) {
+        state.compareIds.splice(parseInt(rmSlot.dataset.removeSlot, 10), 1);
+        saveCompareIds();
+        updateCounts();
+        renderCompare();
+        renderCatalog();
+        return;
+      }
+
+      const rmDock = e.target.closest("[data-remove-dock]");
+      if (rmDock) {
+        toggleCompare(rmDock.dataset.removeDock);
+        return;
+      }
+
+      const presetBtn = e.target.closest("[data-preset]");
+      if (presetBtn) {
+        const ids = presetBtn.dataset.preset.split(",").filter((id) => getTent(id));
+        if (ids.length >= 2) {
+          state.compareIds = ids;
+          saveCompareIds();
+          updateCounts();
+          renderCompare();
+          renderCatalog();
+        }
+        return;
+      }
+
+      const msort = e.target.closest("[data-msort]");
+      if (msort) {
+        const k = msort.dataset.msort;
+        if (state.matrixSort.key === k) state.matrixSort.dir *= -1;
+        else state.matrixSort = { key: k, dir: 1 };
+        renderMatrix();
+        return;
+      }
+
+      const dImg = e.target.closest("[data-detail-img]");
+      if (dImg && state.detailId) {
+        const t = getTent(state.detailId);
+        const imgs = getAllImagesForTent(t);
+        const idx = parseInt(dImg.dataset.detailImg, 10) || 0;
+        state.detailImgIdx = idx;
+        $("#detail-main-img").src = imgs[idx].src;
+        $("#detail-img-caption").textContent = imgs[idx].label;
+        $$("#detail-gallery-tabs .pill").forEach((p, pi) => p.classList.toggle("active", pi === idx));
+        return;
+      }
+
+      if (e.target.closest("#detail-stage") && state.detailId) {
+        const t = getTent(state.detailId);
+        openLightbox(getAllImagesForTent(t), state.detailImgIdx);
+        return;
+      }
+    });
+
+    // Compare slot change
+    $("#compare-slots").addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-slot-index]");
+      if (!sel) return;
+      const idx = parseInt(sel.dataset.slotIndex, 10);
+      state.compareIds[idx] = sel.value;
+      saveCompareIds();
+      renderCompare();
+      renderCatalog();
+    });
+
+    $("#add-slot-btn").addEventListener("click", () => {
+      if (state.compareIds.length >= 4) return;
+      const next = state.tents.find((t) => !state.compareIds.includes(t.id));
+      if (next) {
+        state.compareIds.push(next.id);
+        saveCompareIds();
+        updateCounts();
+        renderCompare();
+        renderCatalog();
+      }
+    });
+
+    $("#diff-only-toggle").addEventListener("change", (e) => {
+      state.diffOnly = e.target.checked;
+      renderCompare();
+    });
+
+    $("#copy-md-btn").addEventListener("click", copyMarkdownComparison);
+    $("#export-csv-btn").addEventListener("click", exportCSV);
+    $("#export-json-btn").addEventListener("click", () => {
+      downloadFile("tents.json", JSON.stringify({ meta: state.meta, tents: state.tents }, null, 2), "application/json");
+    });
+
+    // Dock buttons
+    $("#dock-go-compare").addEventListener("click", () => switchView("compare"));
+    $("#dock-clear").addEventListener("click", () => {
+      state.compareIds = [];
+      saveCompareIds();
+      updateCounts();
+      renderCatalog();
+      renderDock();
+    });
+
+    // Detail modal
+    $("#detail-close").addEventListener("click", closeDetail);
+    $("#detail-modal").addEventListener("click", (e) => {
+      if (e.target === $("#detail-modal")) closeDetail();
+    });
+    $("#detail-compare-btn").addEventListener("click", () => {
+      if (state.detailId) toggleCompare(state.detailId);
+    });
+
+    // Sync modal
+    $("#open-sync-btn").addEventListener("click", () => {
+      $("#sync-modal").classList.add("open");
+      $("#sync-modal").setAttribute("aria-hidden", "false");
+    });
+    $("#sync-close").addEventListener("click", () => {
+      $("#sync-modal").classList.remove("open");
+      $("#sync-modal").setAttribute("aria-hidden", "true");
+    });
+    $("#sync-modal").addEventListener("click", (e) => {
+      if (e.target === $("#sync-modal")) {
+        $("#sync-modal").classList.remove("open");
+        $("#sync-modal").setAttribute("aria-hidden", "true");
+      }
+    });
+    $("#load-csv-btn").addEventListener("click", () => {
+      const u = $("#csv-url-input").value.trim();
+      if (u) loadFromPublishedCSV(u);
+    });
+
+    // Lightbox
+    $("#lightbox-close").addEventListener("click", closeLightbox);
+    $("#lightbox").addEventListener("click", (e) => {
+      if (e.target === $("#lightbox")) closeLightbox();
+    });
+    $("#lightbox-prev").addEventListener("click", () => {
+      const n = state.lightbox.items.length;
+      state.lightbox.idx = (state.lightbox.idx - 1 + n) % n;
+      renderLightbox();
+    });
+    $("#lightbox-next").addEventListener("click", () => {
+      const n = state.lightbox.items.length;
+      state.lightbox.idx = (state.lightbox.idx + 1) % n;
+      renderLightbox();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if ($("#lightbox").classList.contains("open")) {
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") $("#lightbox-prev").click();
+        if (e.key === "ArrowRight") $("#lightbox-next").click();
+      } else if ($("#detail-modal").classList.contains("open") && e.key === "Escape") {
+        closeDetail();
+      } else if ($("#sync-modal").classList.contains("open") && e.key === "Escape") {
+        $("#sync-close").click();
+      }
+    });
+  }
+
+  function renderAll() {
+    renderHeader();
+    updateCounts();
+    renderCatalog();
+    renderDock();
+    if (state.activeView === "compare") renderCompare();
+    if (state.activeView === "matrix") renderMatrix();
+    if (state.activeView === "audit") renderAudit();
+  }
+
+  // ---------- Bootstrap ----------
+  async function init() {
+    let data = window.TENT_DATA || null;
+    try {
+      if (location.protocol.startsWith("http")) {
+        const res = await fetch(`data/tents.json?t=${Date.now()}`);
+        if (res.ok) data = await res.json();
+      }
+    } catch (_) {}
+
+    if (!data || !data.tents) {
+      $("#catalog-grid").innerHTML = `<div class="empty-state">無法載入帳篷資料（data/tents.js）。</div>`;
+      return;
+    }
+
+    state.meta = data.meta || {};
+    state.tents = data.tents;
+
+    // Restore comparison list or use default 3 tents
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_COMPARE) || "null");
+      const savedCsv = localStorage.getItem(STORAGE_CSV_URL);
+      if (savedCsv) $("#csv-url-input").value = savedCsv;
+    } catch (_) {}
+
+    if (Array.isArray(saved) && saved.length >= 2) {
+      state.compareIds = saved.filter((id) => getTent(id)).slice(0, 4);
+    }
+    if (state.compareIds.length < 2) {
+      state.compareIds = (state.meta.default_compare_ids || state.tents.slice(0, 3).map((t) => t.id)).filter((id) => getTent(id));
+    }
+
+    bindEvents();
+    renderAll();
+  }
+
+  init();
+})();

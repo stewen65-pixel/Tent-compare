@@ -1,0 +1,62 @@
+{
+  "id": "amenity-dome-m",
+  "brand": "Snow Peak",
+  "model": "アメニティドームM",
+  "model_zh": "Amenity Dome 寢室帳 M",
+  "model_code": "SDE-001RH",
+  "official_url": "https://ec.snowpeak.co.jp/item/SNP0118A0266",
+  "other_urls": [
+    "https://ec.snowpeak.com.tw/SalePage/Index/6106289",
+    "https://www.snowpeak.com.tw/SalePage/Index/6106289"
+  ],
+  "type": "圓頂帳（附前室的 Dome 帳，寢室帳）",
+  "capacity": "3-5名（原廠規格「対応人数：3-5名」；商品說明文寫「3～4名用」，尺寸圖示意為大人2＋小孩3）",
+  "price_official": "日本官方線上商店：定價 ¥52,800（含稅），查詢當下標示 SALE 60%OFF ¥20,790（含稅），狀態缺貨（OutOfStock）；含內帳",
+  "price_tw": "NT$13,650（Snow Peak 台灣官方線上商店 ec.snowpeak.com.tw，建議售價＝售價，含內帳；查詢當下頁面顯示到貨通知/庫存0）",
+  "size_setup": "505×280×150(h) cm（高 150cm 為室內高，依原廠尺寸圖）",
+  "size_inner": "原廠未列內帳長寬；室內高 150cm（原廠尺寸圖）",
+  "size_vestibule": null,
+  "size_packed": "74×22×25(h) cm",
+  "height_max": "150",
+  "door_height": null,
+  "length_cm": 505,
+  "width_cm": 280,
+  "height_cm": 150,
+  "weight_total": "8kg（原廠規格欄未說明是否含營釘/營繩等配件）",
+  "weight_kg": 8,
+  "weight_breakdown": null,
+  "material_fly": "75D 聚酯纖維塔夫綢（Polyester Taffeta）・PU 塗層 耐水壓 1,800mm Minimum・撥水加工・抗UV加工",
+  "material_inner": "68D 聚酯纖維塔夫綢（壁面）",
+  "material_floor": "210D 聚酯纖維牛津布（Polyester Oxford）・PU 塗層 耐水壓 1,800mm Minimum",
+  "material_pole": "鋁合金 A7001、A6061（Φ12.8mm、Φ12mm、Φ11.8mm）",
+  "waterproof": "外帳 1,800mm Minimum／底布 1,800mm Minimum（任何位置皆不低於此值）",
+  "is_tc": false,
+  "inner_tent": "標配內帳（一間寢室，3-5人）",
+  "stove_hole": "false（原廠未標示煙囪孔，非 TC 化纖帳）",
+  "accessories": "外帳、內帳、本體營柱長（×3）、前室營柱（×1）、鋁合金（Duralumin）營釘 17cm×18、附調節片營繩（二岔用 5m×2、2.5m×2、1.4m×2）、修補管、收納袋、營柱袋、營釘袋",
+  "pegs": "18 支（鋁合金營釘 17cm）",
+  "features": [
+    "Entry Line 入門款暢銷帳，兼具泛用性與耐久性，適合雙人或四口之家",
+    "低重心、圓弧輪廓的抗風設計，讓風從帳篷上方流過",
+    "最低耐水壓 1,800mm（Minimum 標準）並有撥水、抗UV加工",
+    "營柱末節以顏色區分，搭設更快速",
+    "前室側門可進出並提供通風；寬敞前門出入口",
+    "可另購營柱把前門帳布撐起成為前庭遮陽（台灣頁說明）"
+  ],
+  "discrepancies": [
+    "價格：使用者空白 → 台灣官方售價 NT$13,650；日本官方定價 ¥52,800（含稅），查詢時特價 ¥20,790",
+    "外帳撥水：使用者寫「鐵氟龍撥水加工」→ 日本官方現行規格僅寫「撥水加工」（未標 Teflon），台灣說明文寫「超撥水加工」；舊版規格/經銷商資料曾寫テフロン撥水加工",
+    "使用者連結 https://www.snowpeak.com.tw/SalePage/Index/6106289 目前回應 404，現行台灣官方商店網址為 https://ec.snowpeak.com.tw/SalePage/Index/6106289",
+    "使用者原廠連結 https://www.snowpeak.co.jp/products/SDE-001RH/ 目前回應「頁面不存在」，現行日本官方商品頁為 https://ec.snowpeak.co.jp/item/SNP0118A0266",
+    "尺寸 505×280、室內高 150、重量 8kg、搭帳總長 505：與原廠一致"
+  ],
+  "notes": "原廠尺寸圖的 150cm 標示為「室內高」，外帳最高點未另標示。日本官方未列內帳長寬（第三方網站常見寫法約 265×265cm，未經原廠確認，故未填）。重量 8kg 原廠未註明包含哪些配件（部分電商寫含配件總重約 8.9kg，未經原廠確認）。日本頁面查詢時為 60%OFF 特價且缺貨，價格可能隨時變動。耐水壓為「Minimum」標示（最低值），非平均值。",
+  "official_dim_images": [
+    "amenity-dome-m_official_dim1.jpg"
+  ],
+  "sources": [
+    {"url": "https://ec.snowpeak.co.jp/item/SNP0118A0266", "used_for": "型號、人數、價格（日本）、收納尺寸、重量、材質、耐水壓、營柱、配件、特色說明、尺寸圖（SNP0118A0266_x_a020.jpg：505×280、室內高150）"},
+    {"url": "https://ec.snowpeak.com.tw/SalePage/Index/6106289", "used_for": "台灣中文名稱、台灣售價 NT$13,650"},
+    {"url": "https://ec.snowpeak.com.tw/webapi/SalePage/GetSalePageMoreInfo/6106289", "used_for": "台灣官方商品說明（抗風設計、1,800mm Minimum、超撥水、營柱顏色區分、側門、前庭營柱另售）"}
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "zanearts-gimorg",
+  "brand": "ZANE ARTS（ゼインアーツ）",
+  "model": "GIMORG",
+  "model_zh": null,
+  "model_code": "DT-014",
+  "official_url": "https://zanearts.com/products/gimorg",
+  "other_urls": [
+    "https://mabuvalley.com/products/zane-arts-gimorg（使用者提供；2026-12-18 查詢時已轉址到 ZANE ARTS 品牌列表頁，商品頁已下架）",
+    "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/e23f7af393c3--gimorg-manual1.00-ca61dc.pdf（原廠說明書 VER.1.00）"
+  ],
+  "type": "圓頂帳（原廠分類：ドームテント DT），可作 2 人一房一廳或 4 人帳",
+  "capacity": "4 人（原廠：「2人用2ルームとしても利用できる4人用テント」；內帳可睡成人 4 人，2 人使用時可當一房一廳）",
+  "price_official": "¥59,800（含稅，原廠定價，含內帳）；官網目前標示「廃番：販売終了」（停產），出清價 ¥29,900（含稅，5 折），已售完",
+  "price_tw": "使用者表格記載 NT$14,800（來源：馬布谷）；查詢時該商品頁已下架，無法驗證",
+  "size_setup": "545 × 315 × 180 cm（長×寬×室內高）",
+  "size_inner": "240 × 285（前端）/ 190（後端）cm，內帳呈梯形；內帳高度原廠未另外標示",
+  "size_vestibule": null,
+  "size_packed": "72 × 28 × 28（h）cm（收納袋尺寸）",
+  "height_max": "180",
+  "door_height": null,
+  "length_cm": 545,
+  "width_cm": 315,
+  "height_cm": 180,
+  "weight_total": "12kg（原廠只標示總重量）",
+  "weight_kg": 12,
+  "weight_breakdown": null,
+  "material_fly": "75D 矽處理聚酯纖維抗撕裂布（75Dシリコーンポリエステルリップストップ）・遮光 PU 加工（耐水壓 1,500mm）",
+  "material_inner": "牆面：68D 聚酯纖維塔夫塔布（68Dポリエステルタフタ）",
+  "material_floor": "內帳底部：150D 聚酯纖維牛津布・PU 加工（耐水壓 1,500mm）",
+  "material_pole": "A6061 鋁合金・φ16mm・φ14.5mm・φ13mm，共 6 支（主營柱長 ×1、主營柱短 ×2、橫向連接營柱 ×2、後端營柱 ×1）",
+  "waterproof": "外帳 1,500mm／內帳底部 1,500mm",
+  "is_tc": false,
+  "inner_tent": "標配內帳 ×1（4 人用，梯形）",
+  "stove_hole": "false：沒有煙囪孔；說明書明確寫禁止用火，也嚴禁在帳內使用柴爐",
+  "accessories": "外帳 ×1、內帳 ×1、營柱組 ×6、2.5m 營繩（PP φ3mm）×4、1.5m 營繩（PP φ3mm）×4、收納袋（150D 牛津布，72×28×28cm）×1、營柱袋 ×1、營繩袋 ×1；不附營釘、鐵鎚，也不附前門撐起用的營柱和營繩",
+  "pegs": "不附（說明書：「ペグ・ハンマーは付属しておりません」）",
+  "features": [
+    "側邊營柱一端落地，補強拱形結構不夠抗風的問題",
+    "前門與兩側門片可全部打開，前門有 5 種變化（可整片撐起或拆開側邊再撐起）；撐起用營柱和營繩要另購",
+    "前庭夠大，2 人使用時可當一房一廳",
+    "後端是外伸屋簷造型，網紗狀態下雨也不容易打進來；外帳和內帳的網紗窗、側門位置對齊，可以從側面直接進出內帳",
+    "底部整圈雪裙；布料有遮光塗層",
+    "矽／PU 雙面塗層的抗撕裂布，撕裂強度高又輕"
+  ],
+  "discrepancies": [
+    "型號讀音：使用者寫「ギムレー?」→ 原廠片假名是「ギモーグ」（GIMORG），型號代碼 DT-014",
+    "價格：使用者表格 NT$14,800 → 原廠定價 ¥59,800（含稅），目前已停產，出清價 ¥29,900 也已售完；使用者附的馬布谷連結已下架（轉址到品牌列表頁），台灣售價無法驗證",
+    "高 180：數字一致，但原廠標示是「室內高」180cm",
+    "搭帳總長度「545 + 尾窗拉繩」：原廠尺寸圖只標帳體投影長度 545cm，沒有包含營繩拉出的總長度",
+    "開口高度約 150（使用者心得）：原廠沒有標示出入口高度，無法驗證",
+    "材質、重量 12kg、寬 315、內帳 240×190（後端）/285（前端）：和原廠一致"
+  ],
+  "notes": "原廠官網標示「廃番：販売終了」（停產、已售完）；說明書 VER.1.00，2024 年上市。原廠註明是 3 季帳，不能在下雪或低溫下使用。說明書寫前門有 2 種撐起方式，產品頁則寫前門有「5 種變化」（包含開關組合）。不附營釘，要另外準備。原廠另售內帳地墊（GIMORG INNER TENT FLOOR MAT，¥15,800，已停產）和內帳地布（GIMORG INNER TENT FOOTPRINT，¥5,300，已停產）。台灣中文名稱查不到可靠來源，所以填 null。",
+  "official_dim_images": [
+    "zanearts-gimorg_official_dim1.jpg"
+  ],
+  "sources": [
+    {"url": "https://zanearts.com/products/gimorg", "used_for": "規格表（材質、營柱、配件、收納尺寸、重量）、特色、人數、停產狀態、尺寸圖"},
+    {"url": "https://zanearts.com/products/gimorg.js", "used_for": "價格（price ¥29,900、compare_at_price ¥59,800）、SKU DT-014、售完狀態"},
+    {"url": "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/e14718367273--img-spec-01-4-214232.jpg", "used_for": "官方尺寸圖：545×315、室內高 180、內帳 240×285/190"},
+    {"url": "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/e23f7af393c3--gimorg-manual1.00-ca61dc.pdf", "used_for": "配件內容、不附營釘、禁止用火、3 季帳、前門撐起方式"},
+    {"url": "https://mabuvalley.com/products/zane-arts-gimorg", "used_for": "使用者提供的台灣售價來源；查詢時已下架、無法驗證"}
+  ]
+}

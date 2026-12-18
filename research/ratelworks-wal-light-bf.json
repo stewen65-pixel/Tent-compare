@@ -1,0 +1,65 @@
+{
+  "id": "ratelworks-wal-light-bf",
+  "brand": "RATEL WORKS（ラーテルワークス）",
+  "model": "WAL LIGHT BF（ヴァルライト ブラッシュファイバー）",
+  "model_zh": null,
+  "model_code": "RWS0198",
+  "official_url": "https://ratelworks.jp/product/new/wal-light-bf/",
+  "other_urls": [
+    "https://ratelworks.jp/cms/wp-content/uploads/2024/02/c65759e73d3adfddad822095954e3f84.pdf"
+  ],
+  "type": "一房一廳（原廠稱「コンパクト2ルームテント」；前廳為前端兩支前柱撐開的梯形空間，後段以中央主柱＋後方拱形營柱撐起寢室）",
+  "capacity": "1～2人",
+  "price_official": "79,800日圓（含稅），含內帳、地布、營釘、營槌等標配（原廠頁 2026-12 查詢值；早期網路資料曾記載 73,000日圓含稅，疑為舊定價）",
+  "price_tw": null,
+  "size_setup": "380×290×200 cm（長×寬×高；前端寬160 cm，前廳段長210 cm＋寢室段長170 cm）",
+  "size_inner": "約155×230/270×180 cm（長×寬×高；尺寸圖標示內帳深155、寬230／270〔兩數值分別為內帳較窄處與較寬處〕、高180。注意：原廠文字說明寫「インナーテント高170cm」，與尺寸圖的180不一致）",
+  "size_vestibule": "前廳段長210 cm，前端寬160 cm → 後端寬290 cm（依尺寸圖上視圖推算，原廠無獨立標示前廳尺寸）",
+  "size_packed": "約W70×H34×D30 cm",
+  "height_max": "200",
+  "door_height": "約140 cm（尺寸圖側視圖：前端／後端肩高 140 cm；原廠未明確標示為出入口高）",
+  "length_cm": 380,
+  "width_cm": 290,
+  "height_cm": 200,
+  "weight_total": "約13kg（原廠未註明包含範圍，推測為整組總重）",
+  "weight_kg": 13,
+  "weight_breakdown": null,
+  "material_fly": "150D 聚酯纖維 BF（Brush Fiber 起毛布）：彩色PU塗層2層＋黑色遮光PU塗層1層、耐水壓5,000mm、撥水加工（起毛面）、UV-cut加工；高受力處使用 Spectra fiber 補強布",
+  "material_inner": "聚酯纖維65%、棉35%（TC 混紡，撥水加工）",
+  "material_floor": "內帳底：210D 聚酯牛津布（PU塗層、耐水壓3,000mm、撥水加工）；地布（グランドシート）：210D 聚酯牛津布（耐水壓3,000mm）",
+  "material_pole": "前柱 A6061 鋁合金 19mm ×2；中央主柱 A6061 鋁合金 25mm ×1；拱形營柱 A7001 鋁合金 13mm ×1",
+  "waterproof": "外帳 5,000mm；內帳底 3,000mm；地布 3,000mm",
+  "is_tc": false,
+  "inner_tent": "標配；1～2人用，可放2張行軍床，前後左右四面可改為網紗",
+  "stove_hole": "false（原廠 FAQ：沒有柴爐煙囪孔，並禁止帳內使用火器）",
+  "accessories": "主柱×1、前柱×2、拱形營柱×1、內帳、地布、工具袋、營槌×1、營繩×8（反光）、自在調節片×8、鍛造營釘×18、Daisy chain 掛繩、營柱收納袋、小物收納袋（依取扱說明書セット品清單）；天幕延伸用 canopy pole 不附",
+  "pegs": "鍛造營釘 18 支",
+  "features": [
+    "原廠獨家 BF（Brush Fiber）起毛聚酯布，有 TC／棉布般的質感，但保有聚酯快乾、輕量的特性",
+    "遮光 PU 塗層，夏季強光下仍有濃厚陰影；耐水壓 5,000mm＋UV-cut",
+    "內帳高約170～180cm 可站立換衣，可放 2 張行軍床；內帳四面可網紗",
+    "全帳 6 處網紗面板；前廳三面可捲起，兩側門片與前後面板可撐起成天幕，變化多",
+    "標配雪裙（可捲起）、通風口、前後電源線拉鍊孔、防積水拉環，四季可用",
+    "配件齊全：地布、鍛造營釘、營槌、反光營繩皆標配；熟練約 10 分鐘可搭好"
+  ],
+  "discrepancies": [
+    "價格：使用者「約少三千」（相對 Morning Glory）→ 原廠定價 79,800日圓含稅（請以此與 Morning Glory 原廠定價比對；網路舊資料為 73,000日圓）",
+    "材質：使用者空白 → 外帳 150D 聚酯 BF（遮光PU、5,000mm）；內帳為 TC（聚酯65%／棉35%）",
+    "內帳高：使用者／尺寸圖 180 cm，但原廠文字說明寫「インナーテント高170cm」（原廠自身不一致）",
+    "使用者稱「牆高140」→ 尺寸圖的 140 為前後端肩高（側視圖），原廠未稱為牆高",
+    "使用者心得「單一出口」→ 原廠說明提到「両サイドのドアパネル」（兩側門片可撐起）且前廳三面可捲起，外帳可能不只一個出入口；內帳出入口數量原廠未明載，建議再確認",
+    "使用者「非TC」→ 外帳確實非 TC（聚酯 BF），但內帳為 TC 混紡",
+    "其餘尺寸（290／380／200、前端寬160、210＋170、內帳155×230/270）與原廠尺寸圖一致；重量 13kg 一致"
+  ],
+  "notes": "「BF」= Brush Fiber（原廠圖示拼為「BRUSH FIVER®」，為 RATEL WORKS 自家註冊商標布料）：將聚酯布表面纖維起毛，做出類似 T/C 或棉布的厚重手感，但不是棉混紡，屬於聚酯布。BF 版為舊款 WAL LIGHT 的改版；網路資料（camp-navi 等，非原廠）稱舊款為 70D 聚酯、耐水壓 2,000mm、最高約 170cm，BF 版布料加厚並加高，此舊款資訊未經原廠頁確認。原廠頁部分內帳照片註記「使用舊製品圖片」。原廠標示目前無實體展示或經銷店，台灣無正式代理（需代購）。",
+  "official_dim_images": [
+    "ratelworks-wal-light-bf_official_dim1.jpg"
+  ],
+  "sources": [
+    {"url": "https://ratelworks.jp/product/new/wal-light-bf/", "used_for": "型號、價格、材質、耐水壓、營柱、收納尺寸、重量、人數、特色、FAQ（柴爐孔、canopy pole）、BF 布料說明圖、尺寸圖"},
+    {"url": "https://ratelworks.jp/cms/wp-content/uploads/2024/02/240207-2WAL-LIGHT-BF-SPEC.jpg", "used_for": "展開尺寸、內帳尺寸、高度（官方尺寸圖）"},
+    {"url": "https://ratelworks.jp/cms/wp-content/uploads/2023/06/c895780a116c3984cad6063c8ad17ab0.png", "used_for": "BF（BRUSH FIVER）布料定義與塗層結構"},
+    {"url": "https://ratelworks.jp/cms/wp-content/uploads/2024/02/c65759e73d3adfddad822095954e3f84.pdf", "used_for": "原廠取扱說明書：配件清單（營釘18、營繩8、營柱數量）"},
+    {"url": "camp-navi.com / chibamboo9.com（search_web 摘要，非原廠）", "used_for": "舊款 WAL LIGHT 比較、早期定價 73,000日圓（僅供參考）"}
+  ]
+}
