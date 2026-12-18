@@ -12,8 +12,7 @@ RESEARCH_DIR = os.path.join(ROOT, "research")
 DATA_DIR = os.path.join(ROOT, "site", "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 
-SPREADSHEET_ID = "1m70tKo_2osDbo6wXB76OhYi_QmuyEuz2pEHmoNC97ow"
-SPREADSHEET_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit"
+# Public site data intentionally omits any private Google Sheet URL/ID
 
 # Exact order & metadata curated from original sheet + verified official image URLs
 TENT_META = [
@@ -401,9 +400,6 @@ tz_tw = timezone(timedelta(hours=8))
 payload = {
     "meta": {
         "title": "帳篷候選清單｜原廠規格查證與比較",
-        "spreadsheet_id": SPREADSHEET_ID,
-        "spreadsheet_url": SPREADSHEET_URL,
-        "sheet_tab": "規格總表",
         "updated_at": datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M"),
         "count": len(tents),
         "default_compare_ids": [

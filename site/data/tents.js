@@ -2,10 +2,7 @@
 window.TENT_DATA = {
   "meta": {
     "title": "帳篷候選清單｜原廠規格查證與比較",
-    "spreadsheet_id": "1m70tKo_2osDbo6wXB76OhYi_QmuyEuz2pEHmoNC97ow",
-    "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1m70tKo_2osDbo6wXB76OhYi_QmuyEuz2pEHmoNC97ow/edit",
-    "sheet_tab": "規格總表",
-    "updated_at": "2026-12-18 12:34",
+    "updated_at": "2026-12-18 13:05",
     "count": 10,
     "default_compare_ids": [
       "zanearts-lolo-m",

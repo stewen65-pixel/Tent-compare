@@ -2,7 +2,6 @@
   "use strict";
 
   const STORAGE_COMPARE = "tent_compare_selected_v1";
-  const STORAGE_CSV_URL = "tent_compare_csv_url_v1";
 
   const state = {
     meta: {},
@@ -189,9 +188,7 @@
   // ---------- Header & Category Pills ----------
   function renderHeader() {
     const m = state.meta;
-    $("#header-meta").textContent = `共 ${state.tents.length} 頂候選帳篷・來源分頁：${m.sheet_tab || "規格總表"}・最後更新：${m.updated_at || "—"}`;
-    const sheetLink = $("#sheet-link");
-    sheetLink.href = m.spreadsheet_url || "#";
+    $("#header-meta").textContent = `共 ${state.tents.length} 頂候選帳篷・原廠規格與尺寸圖查證・最後更新：${m.updated_at || "—"}`;
 
     const cats = ["全部", ...Array.from(new Set(state.tents.map((t) => t.category)))];
     $("#category-pills").innerHTML = cats
@@ -866,143 +863,6 @@
     downloadFile("tent-specs.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
   }
 
-  // ---------- Optional Live Published Sheet CSV Loader ----------
-  function parseCSV(text) {
-    const rows = [];
-    let row = [];
-    let cell = "";
-    let inQuotes = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      const next = text[i + 1];
-      if (inQuotes) {
-        if (ch === '"' && next === '"') {
-          cell += '"';
-          i++;
-        } else if (ch === '"') {
-          inQuotes = false;
-        } else {
-          cell += ch;
-        }
-      } else {
-        if (ch === '"') inQuotes = true;
-        else if (ch === ",") {
-          row.push(cell);
-          cell = "";
-        } else if (ch === "\r" && next === "\n") {
-          row.push(cell);
-          rows.push(row);
-          row = [];
-          cell = "";
-          i++;
-        } else if (ch === "\n") {
-          row.push(cell);
-          rows.push(row);
-          row = [];
-          cell = "";
-        } else {
-          cell += ch;
-        }
-      }
-    }
-    if (cell.length || row.length) {
-      row.push(cell);
-      rows.push(row);
-    }
-    return rows;
-  }
-
-  async function loadFromPublishedCSV(url) {
-    const statusEl = $("#csv-status");
-    statusEl.textContent = "載入中...";
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      const rows = parseCSV(text).filter((r) => r.some((c) => c.trim()));
-      if (rows.length < 2) throw new Error("CSV 沒有資料列");
-      const head = rows[0].map((h) => h.trim());
-      const col = (r, name) => {
-        const i = head.indexOf(name);
-        return i >= 0 ? (r[i] || "").trim() : "";
-      };
-      const toNum = (s) => {
-        const m = String(s || "").match(/[\d.]+/);
-        return m ? parseFloat(m[0]) : null;
-      };
-      const parsed = rows.slice(1).map((r, idx) => {
-        const id = col(r, "id") || `sheet-tent-${idx + 1}`;
-        const existing = getTent(id);
-        const photoUrl = col(r, "外觀圖網址") || existing?.images?.photo || "";
-        const dimUrl = col(r, "尺寸圖網址") || existing?.images?.dim_diagrams?.[0]?.src || "";
-        const dim2Url = col(r, "尺寸圖2網址");
-        const dims = [];
-        if (dimUrl) dims.push({ src: dimUrl, label: "原廠尺寸圖" });
-        if (dim2Url) dims.push({ src: dim2Url, label: "原廠尺寸圖 2" });
-        const st = col(r, "販售狀態") || "販售中";
-        const status_code = st.includes("停產") || st.includes("完售") ? "discontinued" : st.includes("升級") ? "updated" : "active";
-        return {
-          ...(existing || {}),
-          order: idx + 1,
-          id,
-          brand: col(r, "品牌") || existing?.brand || "—",
-          brand_full: col(r, "品牌") || existing?.brand_full || "—",
-          display_name: col(r, "型號名稱") || existing?.display_name || id,
-          model_code: col(r, "型號代碼") || "—",
-          status: st,
-          status_code,
-          category: col(r, "帳篷形式") || "其他",
-          type_detail: col(r, "帳篷形式") || "—",
-          capacity: col(r, "建議人數") || "—",
-          price_official: col(r, "原廠定價") || "—",
-          price_official_short: col(r, "原廠定價") || "—",
-          price_tw: col(r, "台灣參考售價") || "—",
-          price_tw_short: col(r, "台灣參考售價") || "—",
-          price_twd_sort: toNum(col(r, "台灣參考售價")) || existing?.price_twd_sort || 999999,
-          size_setup: col(r, "展開尺寸 (cm)") || "—",
-          length_cm: toNum(col(r, "展開長度 (cm)")),
-          width_cm: toNum(col(r, "展開寬度 (cm)")),
-          height_cm: toNum(col(r, "最高高度 (cm)")),
-          door_height: col(r, "開口/前門高度") || "—",
-          inner_tent: col(r, "內帳配置") || "—",
-          size_inner: col(r, "內帳尺寸") || "—",
-          size_packed: col(r, "收納尺寸 (cm)") || "—",
-          weight_kg: toNum(col(r, "總重量 (kg)")),
-          weight_total: col(r, "重量明細") || "—",
-          is_tc: (col(r, "TC棉外帳") || "").includes("是"),
-          tc_label: col(r, "布料類型") || "—",
-          material_fly: col(r, "外帳材質與加工") || "—",
-          material_inner_floor: col(r, "內帳與底布材質") || "—",
-          waterproof: col(r, "耐水壓") || "—",
-          waterproof_mm: toNum(col(r, "耐水壓")),
-          material_pole: col(r, "營柱材質與規格") || "—",
-          pegs: col(r, "營釘數量") || "—",
-          accessories: col(r, "配件內容") || "—",
-          stove_hole: col(r, "柴爐煙囪孔") || "—",
-          stove_hole_bool: (col(r, "柴爐煙囪孔") || "").startsWith("有"),
-          inner_included: (col(r, "內帳配置") || "").includes("標配"),
-          user_pros: col(r, "我的優點筆記"),
-          user_cons: col(r, "我的缺點筆記"),
-          discrepancies: col(r, "原廠查證與原表修正") ? col(r, "原廠查證與原表修正").split(/\n|；/).filter(Boolean) : [],
-          official_url: col(r, "原廠官網連結"),
-          ref_url: col(r, "台灣/參考連結"),
-          images: {
-            ...(existing?.images || {}),
-            photo: existing?.images?.photo || photoUrl,
-            dim_diagrams: existing?.images?.dim_diagrams?.length ? existing.images.dim_diagrams : dims,
-          },
-        };
-      });
-      state.tents = parsed;
-      state.meta.updated_at = `即時 CSV 同步 (${new Date().toLocaleTimeString()})`;
-      try { localStorage.setItem(STORAGE_CSV_URL, url); } catch (_) {}
-      renderAll();
-      statusEl.textContent = `✓ 已即時載入 ${parsed.length} 頂帳篷！`;
-    } catch (e) {
-      statusEl.textContent = `載入失敗：${e.message}（請確認該分頁已發佈為公開 CSV）`;
-    }
-  }
-
   // ---------- Event Delegation ----------
   function bindEvents() {
     // Tabs
@@ -1196,25 +1056,8 @@
       if (state.detailId) toggleCompare(state.detailId);
     });
 
-    // Sync modal
-    $("#open-sync-btn").addEventListener("click", () => {
-      $("#sync-modal").classList.add("open");
-      $("#sync-modal").setAttribute("aria-hidden", "false");
-    });
-    $("#sync-close").addEventListener("click", () => {
-      $("#sync-modal").classList.remove("open");
-      $("#sync-modal").setAttribute("aria-hidden", "true");
-    });
-    $("#sync-modal").addEventListener("click", (e) => {
-      if (e.target === $("#sync-modal")) {
-        $("#sync-modal").classList.remove("open");
-        $("#sync-modal").setAttribute("aria-hidden", "true");
-      }
-    });
-    $("#load-csv-btn").addEventListener("click", () => {
-      const u = $("#csv-url-input").value.trim();
-      if (u) loadFromPublishedCSV(u);
-    });
+    // Header quick compare button
+    $("#header-go-compare").addEventListener("click", () => switchView("compare"));
 
     // Lightbox
     $("#lightbox-close").addEventListener("click", closeLightbox);
@@ -1240,8 +1083,6 @@
         if (e.key === "ArrowRight") $("#lightbox-next").click();
       } else if ($("#detail-modal").classList.contains("open") && e.key === "Escape") {
         closeDetail();
-      } else if ($("#sync-modal").classList.contains("open") && e.key === "Escape") {
-        $("#sync-close").click();
       }
     });
   }
@@ -1278,8 +1119,6 @@
     let saved = null;
     try {
       saved = JSON.parse(localStorage.getItem(STORAGE_COMPARE) || "null");
-      const savedCsv = localStorage.getItem(STORAGE_CSV_URL);
-      if (savedCsv) $("#csv-url-input").value = savedCsv;
     } catch (_) {}
 
     if (Array.isArray(saved) && saved.length >= 2) {

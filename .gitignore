@@ -9,3 +9,4 @@ __pycache__/
 *.pyo
 .venv/
 .tools/
+.sheet-config.json

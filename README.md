@@ -23,7 +23,7 @@
 
 ## 如何新增帳篷並持續同步 Sheet 與網頁版
 
-1. **在 Google Sheet 新增**：打開 [帳篷候選清單](https://docs.google.com/spreadsheets/d/1m70tKo_2osDbo6wXB76OhYi_QmuyEuz2pEHmoNC97ow/edit) 的 **`規格總表`** 分頁，在最下方新增一列（填入品牌、型號、規格、原廠連結與圖片網址；若貼了 `外觀圖網址` / `尺寸圖網址`，可複製上一列的 `H:J` 公式即可自動預覽圖片）。
+1. **在 Google Sheet 新增**：在個人管理用 Google Sheet 的 **`規格總表`** 分頁新增一列（填入品牌、型號、規格、原廠連結與圖片網址；本機設定檔 `.sheet-config.json` 已被 `.gitignore` 排除，不會公開到 GitHub）。
 2. **一鍵同步到網頁版**：
    ```bash
    python3 scripts/sync.py pull

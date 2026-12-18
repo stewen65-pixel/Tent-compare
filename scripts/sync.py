@@ -22,9 +22,23 @@ DATA_JSON = os.path.join(ROOT, "site", "data", "tents.json")
 DATA_JS = os.path.join(ROOT, "site", "data", "tents.js")
 IMG_DIR = os.path.join(ROOT, "site", "images")
 
-SPREADSHEET_ID = "1m70tKo_2osDbo6wXB76OhYi_QmuyEuz2pEHmoNC97ow"
-SPREADSHEET_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit"
-SHEET_TAB = "規格總表"
+CONFIG_PATH = os.path.join(ROOT, ".sheet-config.json")
+
+
+def load_sheet_config():
+    sid = os.environ.get("TENT_SPREADSHEET_ID", "")
+    tab = os.environ.get("TENT_SHEET_TAB", "規格總表")
+    if os.path.exists(CONFIG_PATH):
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+            sid = cfg.get("spreadsheet_id", sid)
+            tab = cfg.get("sheet_tab", tab)
+    if not sid:
+        raise RuntimeError("Missing spreadsheet_id in .sheet-config.json or TENT_SPREADSHEET_ID env var")
+    return sid, tab
+
+
+SPREADSHEET_ID, SHEET_TAB = load_sheet_config()
 
 HEADERS = [
     "id",                    # A (0)
@@ -511,13 +525,11 @@ def pull_from_sheet(download_images=True):
         pass
 
     tz_tw = timezone(timedelta(hours=8))
+    public_meta = {k: v for k, v in existing_meta.items() if k not in ("spreadsheet_id", "spreadsheet_url", "sheet_tab")}
     payload = {
         "meta": {
-            **existing_meta,
+            **public_meta,
             "title": "帳篷候選清單｜原廠規格查證與比較",
-            "spreadsheet_id": SPREADSHEET_ID,
-            "spreadsheet_url": SPREADSHEET_URL,
-            "sheet_tab": SHEET_TAB,
             "updated_at": datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M"),
             "count": len(tents),
         },
