@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "帳篷候選清單｜原廠規格查證與比較",
-    "updated_at": "2026-12-18 13:05",
-    "count": 10,
+    "updated_at": "2026-12-18 13:27",
+    "count": 11,
     "default_compare_ids": [
       "zanearts-lolo-m",
       "sabbatical-morning-glory-tc",
@@ -411,7 +411,7 @@
       "images": {
         "photo": "images/zanearts-lolo-m_official_photo.jpg",
         "field_photo": "images/zanearts-lolo-m_photo.jpg",
-        "official_photo_url": "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/14c68667db82--img-eyecatch-f15023.jpg",
+        "official_photo_url": "https://zanearts.com/cdn/shop/files/img-square-01.jpg?v=1738723058",
         "official_dim_url": "https://cdn.shopify.com/s/files/1/0646/7901/8715/t/8/assets/1e31b1963011--img-spec-01-dd2ed1.jpg",
         "official_dim2_url": "",
         "dim_diagrams": [
@@ -1097,6 +1097,100 @@
           {
             "src": "images/pomoly-chalet-70-max_official_dim3.png",
             "label": "CHALET 70 Max vs Pro 尺寸對照圖"
+          }
+        ]
+      }
+    },
+    {
+      "order": 11,
+      "id": "ratelworks-horn",
+      "brand": "RATEL WORKS",
+      "brand_full": "RATEL WORKS（ラーテルワークス）",
+      "display_name": "HORN（ホルン）",
+      "model": "HORN（ホルン）",
+      "model_zh": null,
+      "model_code": "RWS0346",
+      "category": "一房一廳",
+      "type_detail": "3營柱全 TC 帳篷／一房一廳（RATEL WORKS 首款全 TC 材質；中央單主柱＋前後兩支拱形營柱，支援前後側多面跳起與全紗網模式）",
+      "status": "預購新品（12/18 開放）",
+      "status_code": "active",
+      "capacity": "大人 2～4 人（內帳可並排兩張寬 150cm 睡墊；2人寬敞、4人也能圍坐客廳）",
+      "price_official": "¥89,800（日圓含稅，2026/12/18 開放預購；標配專用內帳、地布、掛物鏈、反光營繩）",
+      "price_official_short": "¥89,800 含稅（含內帳・地布・掛物鏈・反光營繩）",
+      "price_tw": "無台灣代理（日幣 ¥89,800 折合約 NT$1.9~2萬）",
+      "price_tw_short": "無台灣代理（日幣 ¥89,800 折合約 NT$1.9~2萬）",
+      "price_twd_sort": 19500,
+      "size_setup": "約 W470 × D470 × H270 cm",
+      "length_cm": 470,
+      "width_cm": 470,
+      "height_cm": 270,
+      "door_height": "原廠未標示精確數字（依原廠尺寸圖 170cm 人形比例，前門拱高高於 170cm，可直立進出）",
+      "door_height_cm": null,
+      "size_inner": "約 W450 × D210 × H230 cm（依原廠三視尺寸圖 *インナー寸法；可並排兩張寬 150cm 充氣床墊）",
+      "size_vestibule": "前廳約 D260 × W470 cm（總深 470 減去內帳深 210 推算）；官方營位配置圖：全閉需 8m×8m（含車）、全面跳起建議 10m×10m（含車）",
+      "size_packed": "約 W70 × D35 × H35 cm",
+      "weight_kg": 20.5,
+      "weight_total": "約 20.5kg（原廠規格欄未提供重量拆分）",
+      "weight_breakdown": null,
+      "is_tc": true,
+      "tc_label": "TC 棉混紡（全TC）",
+      "material_fly": "牆面：TC（棉＋聚酯纖維混紡・撥水加工）；裙擺與門片（スカート・フラップ）：150D 聚酯牛津布（抗發霉考量）",
+      "material_inner": "原廠商品頁未詳列布料丹數（標配專用內帳，附內側收納袋、前後雙電源線拉鍊口、營燈掛勾）",
+      "material_floor": "標配專用地布（グランドシート）；原廠商品頁未詳列底布丹數與耐水壓",
+      "material_inner_floor": "內帳：原廠商品頁未詳列布料丹數（標配專用內帳，附內側收納袋、前後雙電源線拉鍊口、營燈掛勾） ／ 底布：標配專用地布（グランドシート）；原廠商品頁未詳列底布丹數與耐水壓",
+      "material_pole": "中央主柱：鋼製 φ32mm × 全長 270cm；拱形營柱：A7001 鋁合金 φ13mm（全帳共 3 支營柱架構）",
+      "waterproof": "外帳為 TC 混紡（原廠未標示耐水壓，僅撥水加工、無壓膠）；通過原廠風速 20m/s＋45分鐘累計 150mm 猛烈降雨同時耐久測試",
+      "waterproof_mm": null,
+      "inner_included": true,
+      "inner_tent": "標配專用內帳（2～4人，可放兩張 150cm 寬睡墊）＋標配地布",
+      "stove_hole_bool": true,
+      "stove_hole": "true：標配耐熱材質柴爐煙囪孔（煙突ポート，使用前需自行依管徑剪開，不用時可完全關閉；附開閉式通風口，原廠提醒務必搭配一酸化碳偵測器與定時換氣）",
+      "pegs": "原廠預購頁未標示（未列入標準装備品清單，建議另行確認）",
+      "accessories": "專用內帳、地布（グランドシート）、掛物鏈（デイジーチェーン）、反光營繩（リフレクトガイロープ）、營柱（共3支）、原廠收納袋（營釘與前庭撐桿數量官網預購頁未標示）",
+      "features": [
+        "RATEL WORKS 首款全 TC 材質帳篷，具備優異遮光性與調濕透氣性，四季皆宜",
+        "僅需 3 支營柱（1 鋼製主柱＋2 鋁合金拱柱）即可搭建，兼顧簡單搭設與 270cm 挑高大空間",
+        "標配耐熱材質柴爐煙囪孔（可開閉）與開閉式通風口，冬季可安全搭配柴爐使用",
+        "前門、側邊、背面皆可自由開關／全紗網／向上跳起當遮陽天幕，變化性極高",
+        "標配超大 450×210×230cm 專用內帳（可並排兩張 150cm 睡墊）與專用地布、掛物鏈、反光營繩",
+        "通過原廠風速 20m/s 與 45 分鐘 150mm 豪雨同時耐風降雨測試"
+      ],
+      "user_length_note": "470 cm（官方營位建議：全閉 8×8m、全面跳起 10×10m 含車）",
+      "user_price_note": "¥89,800 含稅",
+      "user_pros": "",
+      "user_cons": "",
+      "discrepancies": [],
+      "notes": "2026 年 12 月 18 日開放預購的新品（RWS0346）。因官網尚為預購初上線頁面，內帳／地布丹數、營釘配件數與重量拆分尚未公布，待原廠說明書上架後可再補充。跳起門片用的前庭營柱（如官方推薦之 FLIP UP POLE）須另購。無台灣正式代理。",
+      "official_url": "https://ratelworks.jp/product/new/rws0346/",
+      "ref_url": "https://ratelworks.jp/product/new/rws0346/",
+      "sources": [
+        {
+          "url": "https://ratelworks.jp/product/new/rws0346/",
+          "used_for": "原廠產品頁全部規格（品名、品番、定價、材質、營柱、尺寸、重量、人數、特色、標準配件、耐風降雨測試、煙囪孔）"
+        },
+        {
+          "url": "https://ratelworks.jp/cms/wp-content/uploads/2026/12/rws0346_size.png",
+          "used_for": "原廠三視尺寸圖（470×470×270cm、內帳 450×210×230cm）"
+        },
+        {
+          "url": "https://ratelworks.jp/cms/wp-content/uploads/2026/12/rws0346_footprint.png",
+          "used_for": "原廠營位佔地示意圖（全閉 8m×8m、全面跳起 10m×10m 含車）"
+        }
+      ],
+      "images": {
+        "photo": "images/ratelworks-horn_official_photo.jpg",
+        "field_photo": "images/ratelworks-horn_photo.jpg",
+        "official_photo_url": "https://ratelworks.jp/cms/wp-content/uploads/2026/12/DSC03330-edit-1_16x9.jpg",
+        "official_dim_url": "https://ratelworks.jp/cms/wp-content/uploads/2026/12/rws0346_size.png",
+        "official_dim2_url": "https://ratelworks.jp/cms/wp-content/uploads/2026/12/rws0346_footprint.png",
+        "dim_diagrams": [
+          {
+            "src": "images/ratelworks-horn_official_dim1.png",
+            "label": "原廠三視尺寸圖（外帳 470×470×270cm・內帳 450×210×230cm）"
+          },
+          {
+            "src": "images/ratelworks-horn_official_dim2.png",
+            "label": "原廠營位佔地示意圖（全閉 8×8m ／ 全面跳起 10×10m 含車）"
           }
         ]
       }
