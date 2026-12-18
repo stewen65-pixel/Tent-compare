@@ -122,34 +122,31 @@
       <div id="compare-table-wrap" class="compare-table-wrap"></div>
     </section>
 
-    <!-- VIEW 3: FULL MATRIX TABLE -->
+    <!-- VIEW 3: FULL VERTICAL SPEC LIST -->
     <section id="view-matrix" class="view-panel">
       <div class="toolbar">
         <div class="toolbar-row" style="justify-content:space-between;">
           <div>
-            <strong>所有帳篷標準化規格總表</strong>
-            <span style="font-size:0.82rem;color:var(--ink-muted);margin-left:8px;">點擊表頭可排序，點擊縮圖可放大原廠尺寸圖</span>
+            <strong>所有帳篷完整規格總表（直式檢視）</strong>
+            <span style="font-size:0.82rem;color:var(--ink-muted);margin-left:8px;">點圖可放大原廠尺寸圖，手機直向滑動即可完整閱讀</span>
           </div>
           <div class="pill-group">
+            <select id="matrix-sort-select" class="sort-select" style="margin-left:0;" aria-label="總表排序">
+              <option value="newest" selected>排序：最新加入優先</option>
+              <option value="order">排序：最早加入優先</option>
+              <option value="weight-asc">重量：輕 → 重</option>
+              <option value="length-asc">長度：短 → 長</option>
+              <option value="height-desc">高度：高 → 低</option>
+              <option value="price-asc">參考價：低 → 高</option>
+            </select>
             <button class="btn btn-sm" id="export-csv-btn" type="button">匯出 CSV</button>
             <button class="btn btn-sm" id="export-json-btn" type="button">匯出 JSON</button>
           </div>
         </div>
       </div>
-      <div class="matrix-wrap">
-        <table class="matrix-table" id="matrix-table"></table>
-      </div>
+      <div class="vspec-list" id="matrix-list"></div>
     </section>
   </main>
-
-  <!-- Floating Compare Dock (hidden until user activates comparison) -->
-  <div class="compare-dock hidden" id="compare-dock">
-    <span style="font-size:0.8rem;font-weight:600;opacity:0.9;">比較清單</span>
-    <div class="dock-items" id="dock-items"></div>
-    <button class="btn btn-sm btn-clay" id="dock-go-compare" type="button">前往並列比較 →</button>
-    <button class="btn btn-sm" style="background:transparent;color:#ddd;border-color:rgba(255,255,255,0.25);" id="dock-clear" type="button">清空</button>
-    <button class="btn btn-sm" style="background:transparent;color:#bbb;border-color:transparent;padding:4px 7px;" id="dock-hide" type="button" title="暫時收起">✕</button>
-  </div>
 
   <!-- Detail Modal -->
   <div class="modal-backdrop" id="detail-modal" aria-hidden="true">

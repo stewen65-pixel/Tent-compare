@@ -27,11 +27,9 @@
     userNotes: {}, // tentId -> [{ id, type: 'pro'|'con', author, text, created_at, synced }]
     nickname: "",
     compareIds: [],
-    compareActivated: false, // only true after user visits compare tab or clicks "+ 加入比較"
-    dockDismissed: false,
     compareDimIdx: {}, // id -> index in dim_diagrams
     diffOnly: false,
-    matrixSort: { key: "order", dir: -1 },
+    matrixSortBy: "newest",
     lightbox: { items: [], idx: 0 },
     detailId: null,
     detailImgIdx: 0,
@@ -300,20 +298,16 @@
   // ---------- View Switching ----------
   function switchView(view) {
     state.activeView = view;
-    if (view === "compare") {
-      state.compareActivated = true;
-      state.dockDismissed = false;
-      if (state.compareIds.length < 2) {
-        const defaults = (state.meta.default_compare_ids || state.tents.slice(0, 3).map((t) => t.id)).filter((id) => getTent(id));
-        const merged = [...state.compareIds];
-        defaults.forEach((id) => {
-          if (merged.length < 3 && !merged.includes(id)) merged.push(id);
-        });
-        state.compareIds = merged;
-        saveCompareIds();
-        updateCounts();
-        renderCatalog();
-      }
+    if (view === "compare" && state.compareIds.length < 2) {
+      const defaults = (state.meta.default_compare_ids || state.tents.slice(0, 3).map((t) => t.id)).filter((id) => getTent(id));
+      const merged = [...state.compareIds];
+      defaults.forEach((id) => {
+        if (merged.length < 3 && !merged.includes(id)) merged.push(id);
+      });
+      state.compareIds = merged;
+      saveCompareIds();
+      updateCounts();
+      renderCatalog();
     }
     $$(".nav-tab").forEach((btn) => {
       const on = btn.dataset.view === view;
@@ -323,7 +317,6 @@
     $$(".view-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `view-${view}`);
     });
-    renderDock();
     if (view === "compare") renderCompare();
     if (view === "matrix") renderMatrix();
   }
@@ -339,14 +332,12 @@
         return;
       }
       state.compareIds.push(id);
-      state.compareActivated = true;
-      state.dockDismissed = false;
     }
     saveCompareIds();
     updateCounts();
     renderCatalog();
-    renderDock();
     if (state.activeView === "compare") renderCompare();
+    if (state.activeView === "matrix") renderMatrix();
     if (state.detailId === id) updateDetailCompareBtn();
   }
 
@@ -355,27 +346,6 @@
     const cc = $("#count-compare");
     cc.textContent = state.compareIds.length;
     cc.style.display = state.compareIds.length > 0 ? "" : "none";
-  }
-
-  function renderDock() {
-    const dock = $("#compare-dock");
-    if (!state.compareActivated || state.dockDismissed || state.activeView === "compare" || state.compareIds.length === 0) {
-      dock.classList.add("hidden");
-      return;
-    }
-    dock.classList.remove("hidden");
-    $("#dock-items").innerHTML = state.compareIds
-      .map((id) => {
-        const t = getTent(id);
-        if (!t) return "";
-        return `
-          <span class="dock-chip">
-            <img src="${esc(t.images.photo)}" alt="" />
-            <span>${esc(t.brand)} ${esc(t.display_name.split("（")[0])}</span>
-            <button type="button" data-remove-dock="${esc(id)}" aria-label="移除">×</button>
-          </span>`;
-      })
-      .join("");
   }
 
   // ---------- Header & Category Pills ----------
@@ -752,79 +722,93 @@
     $("#compare-table-wrap").innerHTML = `<table class="compare-table">${thead}${tbody}</table>`;
   }
 
-  // ---------- View 3: Full Matrix Table ----------
+  // ---------- View 3: Vertical Full Spec List ----------
   function renderMatrix() {
-    const cols = [
-      { key: "display_name", label: "帳篷型號", sticky: true },
-      { key: "recommended_by", label: "推薦人" },
-      { key: "dim", label: "原廠尺寸圖", noSort: true },
-      { key: "status", label: "狀態" },
-      { key: "category", label: "形式" },
-      { key: "capacity", label: "建議人數" },
-      { key: "length_cm", label: "長 (cm)" },
-      { key: "width_cm", label: "寬 (cm)" },
-      { key: "height_cm", label: "高 (cm)" },
-      { key: "weight_kg", label: "總重 (kg)" },
-      { key: "tc_label", label: "布料類型" },
-      { key: "waterproof_mm", label: "耐水壓 (mm)" },
-      { key: "inner_included", label: "內帳" },
-      { key: "pegs", label: "營釘" },
-      { key: "price_official_short", label: "原廠定價" },
-      { key: "price_tw_short", label: "台灣參考價" },
-    ];
+    const sortMap = {
+      newest: (a, b) => b.order - a.order,
+      order: (a, b) => a.order - b.order,
+      "weight-asc": (a, b) => (a.weight_kg ?? 999) - (b.weight_kg ?? 999),
+      "length-asc": (a, b) => (a.length_cm ?? 9999) - (b.length_cm ?? 9999),
+      "height-desc": (a, b) => (b.height_cm ?? -1) - (a.height_cm ?? -1),
+      "price-asc": (a, b) => (a.price_twd_sort ?? 999999) - (b.price_twd_sort ?? 999999),
+    };
+    const list = [...state.tents].sort(sortMap[state.matrixSortBy] || sortMap.newest);
+    const maxOrder = Math.max(...state.tents.map((t) => t.order || 0), 0);
 
-    const list = [...state.tents];
-    const { key, dir } = state.matrixSort;
-    list.sort((a, b) => {
-      const av = a[key];
-      const bv = b[key];
-      if (av == null && bv == null) return 0;
-      if (av == null) return 1;
-      if (bv == null) return -1;
-      if (typeof av === "number" && typeof bv === "number") return (av - bv) * dir;
-      return String(av).localeCompare(String(bv), "zh-Hant") * dir;
-    });
-
-    const thead = `<thead><tr>${cols
-      .map((c) => {
-        const arrow = !c.noSort && key === c.key ? (dir === 1 ? " ↑" : " ↓") : "";
-        return `<th class="${c.sticky ? "sticky-col" : ""}" ${c.noSort ? "" : `data-msort="${c.key}"`}>${esc(c.label)}${arrow}</th>`;
-      })
-      .join("")}</tr></thead>`;
-
-    const tbody = `<tbody>${list
+    $("#matrix-list").innerHTML = list
       .map((t) => {
         const isComp = state.compareIds.includes(t.id);
-        const dimSrc = t.images?.dim_diagrams?.[0]?.src || "";
-        return `
-          <tr>
-            <td class="sticky-col">
-              <div style="font-size:0.72rem;font-weight:700;color:var(--pine);">${esc(t.brand)}</div>
-              <a href="javascript:void(0)" data-open-detail="${esc(t.id)}" style="font-weight:700;color:var(--ink);">${esc(t.display_name)}</a>
-              <div style="margin-top:6px;">
-                <button class="btn btn-sm ${isComp ? "btn-primary" : ""}" style="padding:3px 8px;font-size:0.73rem;" type="button" data-toggle-compare="${esc(t.id)}">${isComp ? "✓ 比較中" : "＋比較"}</button>
-              </div>
-            </td>
-            <td><span class="badge badge-recommender">${esc(t.recommended_by || "Stewen")}</span></td>
-            <td>${dimSrc ? `<img class="matrix-thumb" src="${esc(dimSrc)}" alt="尺寸圖" data-zoom-tent="${esc(t.id)}" data-zoom-idx="0" />` : "—"}</td>
-            <td>${statusBadge(t)}</td>
-            <td>${esc(t.category)}</td>
-            <td>${esc(t.capacity.split("（")[0])}</td>
-            <td class="mono">${t.length_cm ?? "—"}</td>
-            <td class="mono">${t.width_cm ?? "—"}</td>
-            <td class="mono">${t.height_cm ?? "—"}</td>
-            <td class="mono">${t.weight_kg ?? "—"}</td>
-            <td>${esc(t.tc_label)}</td>
-            <td class="mono">${t.waterproof_mm ? `${t.waterproof_mm} mm` : t.is_tc ? "TC 撥水" : "—"}</td>
-            <td>${t.inner_included ? "標配" : "另購/無"}</td>
-            <td>${esc(t.pegs)}</td>
-            <td>${esc(t.price_official_short)}</td>
-            <td>${esc(t.price_tw_short)}</td>
-          </tr>`;
-      })
-      .join("")}</tbody>`;
+        const isNewest = t.order === maxOrder && maxOrder > 0;
+        const dims = t.images?.dim_diagrams || [];
+        const rows = [
+          ["帳篷形式", t.type_detail],
+          ["建議人數", t.capacity],
+          ["展開尺寸", t.size_setup, true],
+          ["開口／門高", t.door_height],
+          ["內帳配置", `${t.inner_tent}｜尺寸：${t.size_inner}`],
+          ["收納尺寸", t.size_packed, true],
+          ["總重量", t.weight_total],
+          ["外帳材質", t.material_fly],
+          ["內帳與底布", t.material_inner_floor],
+          ["耐水壓", t.waterproof],
+          ["營柱規格", t.material_pole],
+          ["營釘與配件", `${t.pegs}；${t.accessories}`],
+          ["柴爐煙囪孔", t.stove_hole],
+          ["原廠定價", t.price_official],
+          ["台灣參考價", t.price_tw],
+        ];
 
-    $("#matrix-table").innerHTML = thead + tbody;
+        return `
+          <article class="vspec-card">
+            <div class="vspec-head">
+              <div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="card-brand">${esc(t.brand)}</span>
+                  <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">${esc(t.model_code.split("（")[0])}</span>
+                  ${isNewest ? `<span class="badge badge-newest">NEW 最新加入</span>` : ""}
+                  ${statusBadge(t)}
+                  <span class="badge badge-recommender">推薦人：${esc(t.recommended_by || "Stewen")}</span>
+                </div>
+                <h3 style="margin:0;font-size:1.06rem;">${esc(t.display_name)}</h3>
+              </div>
+              <div class="vspec-head-actions">
+                ${t.official_url ? `<a class="btn btn-sm" href="${esc(t.official_url)}" target="_blank" rel="noopener">原廠官網 ↗</a>` : ""}
+                <button class="btn btn-sm ${isComp ? "btn-primary" : ""}" type="button" data-toggle-compare="${esc(t.id)}">${isComp ? "✓ 已加入比較" : "＋ 加入比較"}</button>
+              </div>
+            </div>
+
+            <div class="vspec-media-strip">
+              ${dims
+                .map(
+                  (d, di) => `
+                <div class="vspec-thumb-box" data-zoom-tent="${esc(t.id)}" data-zoom-idx="${di}">
+                  <img class="vspec-thumb" src="${esc(d.src)}" alt="${esc(d.label)}" loading="lazy" />
+                  <span class="vspec-thumb-cap">📐 尺寸圖 ${dims.length > 1 ? di + 1 : ""}</span>
+                </div>`
+                )
+                .join("")}
+              <div class="vspec-thumb-box" data-zoom-tent="${esc(t.id)}" data-zoom-mode="photo">
+                <img class="vspec-thumb" src="${esc(t.images.photo)}" alt="${esc(t.display_name)}" loading="lazy" />
+                <span class="vspec-thumb-cap">⛺ 官方外觀</span>
+              </div>
+            </div>
+
+            <table class="vspec-table">
+              <tbody>
+                ${rows
+                  .map(
+                    ([label, val, isMono]) => `
+                  <tr>
+                    <th>${esc(label)}</th>
+                    <td class="${isMono ? "mono" : ""}">${nl2br(val || "—")}</td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </article>`;
+      })
+      .join("");
   }
 
   // ---------- Detail Modal ----------
@@ -1028,6 +1012,10 @@
       state.sortBy = e.target.value;
       renderCatalog();
     });
+    $("#matrix-sort-select").addEventListener("change", (e) => {
+      state.matrixSortBy = e.target.value;
+      renderMatrix();
+    });
 
     // Feature toggles
     $("#feature-toggles").addEventListener("click", (e) => {
@@ -1105,12 +1093,6 @@
         return;
       }
 
-      const rmDock = e.target.closest("[data-remove-dock]");
-      if (rmDock) {
-        toggleCompare(rmDock.dataset.removeDock);
-        return;
-      }
-
       const presetBtn = e.target.closest("[data-preset]");
       if (presetBtn) {
         const ids = presetBtn.dataset.preset.split(",").filter((id) => getTent(id));
@@ -1121,15 +1103,6 @@
           renderCompare();
           renderCatalog();
         }
-        return;
-      }
-
-      const msort = e.target.closest("[data-msort]");
-      if (msort) {
-        const k = msort.dataset.msort;
-        if (state.matrixSort.key === k) state.matrixSort.dir *= -1;
-        else state.matrixSort = { key: k, dir: 1 };
-        renderMatrix();
         return;
       }
 
@@ -1230,21 +1203,6 @@
       downloadFile("tents.json", JSON.stringify({ meta: state.meta, tents: state.tents }, null, 2), "application/json");
     });
 
-    // Dock buttons
-    $("#dock-go-compare").addEventListener("click", () => switchView("compare"));
-    $("#dock-clear").addEventListener("click", () => {
-      state.compareIds = [];
-      state.compareActivated = false;
-      saveCompareIds();
-      updateCounts();
-      renderCatalog();
-      renderDock();
-    });
-    $("#dock-hide").addEventListener("click", () => {
-      state.dockDismissed = true;
-      renderDock();
-    });
-
     // Detail modal
     $("#detail-close").addEventListener("click", closeDetail);
     $("#detail-modal").addEventListener("click", (e) => {
@@ -1289,7 +1247,6 @@
     renderHeader();
     updateCounts();
     renderCatalog();
-    renderDock();
     if (state.activeView === "compare") renderCompare();
     if (state.activeView === "matrix") renderMatrix();
   }
@@ -1324,7 +1281,6 @@
     } else {
       state.compareIds = [];
     }
-    state.compareActivated = false;
 
     bindEvents();
     renderAll();

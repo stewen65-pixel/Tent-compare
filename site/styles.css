@@ -45,7 +45,7 @@ body {
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  padding-bottom: 92px;
+  padding-bottom: 40px;
 }
 
 img {
@@ -948,68 +948,110 @@ a:hover {
   font-weight: 600;
 }
 
-/* Full Matrix Table View */
-.matrix-wrap {
+/* Vertical Full Spec Sheets (Mobile-Friendly) */
+.vspec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vspec-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow: auto;
-  max-height: 75vh;
+  overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
 
-.matrix-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 0.83rem;
-}
-
-.matrix-table th,
-.matrix-table td {
-  padding: 10px 12px;
+.vspec-head {
+  padding: 14px 18px;
+  background: var(--surface-tint);
   border-bottom: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-  vertical-align: top;
-  white-space: normal;
-  min-width: 115px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.matrix-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  background: #f4f1e9;
-  font-weight: 700;
-  color: var(--ink);
-  cursor: pointer;
-  user-select: none;
+.vspec-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-.matrix-table .sticky-col {
-  position: sticky;
-  left: 0;
-  z-index: 3;
+.vspec-media-strip {
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px;
   background: #fff;
-  min-width: 220px;
-  max-width: 240px;
-  border-right: 2px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
 }
 
-.matrix-table thead .sticky-col {
-  z-index: 6;
-  background: #f4f1e9;
+.vspec-thumb-box {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: zoom-in;
 }
 
-.matrix-thumb {
-  width: 96px;
-  height: 68px;
+.vspec-thumb {
+  width: 150px;
+  height: 106px;
   object-fit: contain;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 3px;
-  cursor: zoom-in;
+  border-radius: 8px;
+  padding: 5px;
+}
+
+.vspec-thumb-cap {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.vspec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.vspec-table th,
+.vspec-table td {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.vspec-table tr:last-child th,
+.vspec-table tr:last-child td {
+  border-bottom: none;
+}
+
+.vspec-table th {
+  width: 124px;
+  background: #faf8f3;
+  color: var(--ink-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vspec-table td {
+  color: var(--ink);
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .vspec-head { padding: 12px 14px; }
+  .vspec-media-strip { padding: 10px 14px; }
+  .vspec-thumb { width: 132px; height: 94px; }
+  .vspec-table th { width: 96px; padding: 8px 10px; font-size: 0.79rem; }
+  .vspec-table td { padding: 8px 12px; font-size: 0.82rem; }
 }
 
 /* Discrepancy Audit View */
@@ -1064,68 +1106,6 @@ a:hover {
   gap: 6px;
   font-size: 0.86rem;
   color: var(--ink-secondary);
-}
-
-/* Floating Compare Dock */
-.compare-dock {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 45;
-  background: #1c2b24;
-  color: #f6f3ec;
-  border-radius: 16px;
-  padding: 10px 14px;
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: calc(100vw - 24px);
-  flex-wrap: wrap;
-}
-
-.compare-dock.hidden {
-  display: none;
-}
-
-.dock-items {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.dock-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 4px 8px 4px 5px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-}
-
-.dock-chip img {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #fff;
-}
-
-.dock-chip button {
-  border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.75);
-  cursor: pointer;
-  padding: 0 2px;
-  font-size: 0.9rem;
-}
-
-.dock-chip button:hover {
-  color: #fff;
 }
 
 /* Modals & Lightbox */
