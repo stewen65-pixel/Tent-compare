@@ -324,9 +324,19 @@
     $("#confirm-official-cb").disabled = false;
   }
 
+  function requireNickname() {
+    const nick = $("#submitter-input").value.trim();
+    if (!nick) {
+      showAlert($("#submit-feedback"), "error", "請先填寫<strong>推薦人暱稱（必填）</strong>，再送出申請。");
+      $("#submitter-input").focus();
+      return null;
+    }
+    return nick;
+  }
+
   function buildRequestPayload() {
     const v = state.verified;
-    const submitter = $("#submitter-input").value.trim() || "未具名";
+    const submitter = $("#submitter-input").value.trim();
     const twPrice = $("#tw-price-input").value.trim() || "未提供";
     const pros = $("#pros-input").value.trim() || "未填寫";
     const cons = $("#cons-input").value.trim() || "未填寫";
@@ -454,6 +464,7 @@
 
     $("#submit-github-btn").addEventListener("click", () => {
       if (!state.verified || !$("#confirm-official-cb").checked) return;
+      if (!requireNickname()) return;
       const { issueTitle, body } = buildRequestPayload();
       const params = new URLSearchParams({
         labels: ISSUE_LABEL,
@@ -471,6 +482,7 @@
 
     $("#copy-request-btn").addEventListener("click", () => {
       if (!state.verified || !$("#confirm-official-cb").checked) return;
+      if (!requireNickname()) return;
       const { plainText } = buildRequestPayload();
       navigator.clipboard.writeText(plainText).then(() => {
         showAlert(

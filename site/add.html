@@ -106,13 +106,14 @@
     <section class="step-card is-locked" id="step-3">
       <div class="step-head">
         <span class="step-badge">3</span>
-        <h3>補充心得備註並送出新增申請</h3>
+        <h3>填寫推薦人暱稱、補充備註並送出</h3>
       </div>
 
       <div class="form-grid-2">
         <div>
-          <label class="field-label" for="submitter-input">推薦人暱稱（選填）</label>
-          <input id="submitter-input" class="field-input" type="text" placeholder="例如：小華、Steweee" maxlength="40" />
+          <label class="field-label" for="submitter-input">推薦人暱稱 <span style="color:var(--danger);">* 必填</span></label>
+          <input id="submitter-input" class="field-input" type="text" placeholder="例如：Stewen、小華" maxlength="40" required />
+          <p class="field-hint">此暱稱會顯示在帳篷清單的「推薦人」欄位</p>
         </div>
         <div>
           <label class="field-label" for="tw-price-input">看過的台灣參考價（選填）</label>

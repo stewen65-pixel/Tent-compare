@@ -470,6 +470,7 @@ a:hover {
 .badge-tc { background: #ece5d8; color: #5d4724; }
 .badge-stove { background: #fbeae2; color: #a8421b; }
 .badge-neutral { background: var(--surface-soft); color: var(--ink-secondary); }
+.badge-recommender { background: #eef1f5; color: #36495c; font-weight: 600; }
 .badge-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
 
 .media-toggle {

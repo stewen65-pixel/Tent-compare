@@ -48,9 +48,10 @@ HEADERS = [
     "販售狀態",              # E (4)
     "帳篷形式",              # F (5)
     "建議人數",              # G (6)
-    "外觀圖預覽",            # H (7)  -> =IF(AK2<>"",IMAGE(AK2),"")
-    "原廠尺寸圖預覽",        # I (8)  -> =IF(AL2<>"",IMAGE(AL2),"")
-    "額外尺寸圖預覽",        # J (9)  -> =IF(AM2<>"",IMAGE(AM2),"")
+    "推薦人",                # H (7)
+    "外觀圖預覽",            # I (8)  -> =IF(AL2<>"",IMAGE(AL2),"")
+    "原廠尺寸圖預覽",        # J (9)  -> =IF(AM2<>"",IMAGE(AM2),"")
+    "額外尺寸圖預覽",        # K (10) -> =IF(AN2<>"",IMAGE(AN2),"")
     "原廠定價",              # K (10)
     "台灣參考售價",          # L (11)
     "展開尺寸 (cm)",         # M (12)
@@ -77,9 +78,9 @@ HEADERS = [
     "原廠查證與原表修正",    # AH (33)
     "原廠官網連結",          # AI (34)
     "台灣/參考連結",         # AJ (35)
-    "外觀圖網址",            # AK (36)
-    "尺寸圖網址",            # AL (37)
-    "尺寸圖2網址",           # AM (38)
+    "外觀圖網址",            # AL (37)
+    "尺寸圖網址",            # AM (38)
+    "尺寸圖2網址",           # AN (39)
 ]
 
 
@@ -118,9 +119,10 @@ def tent_to_row(t, row_num):
         t.get("status", ""),
         t.get("category", ""),
         t.get("capacity", ""),
-        f'=IF(AK{row_num}<>"",IMAGE(AK{row_num}),"")',
+        t.get("recommended_by", "Stewen"),
         f'=IF(AL{row_num}<>"",IMAGE(AL{row_num}),"")',
         f'=IF(AM{row_num}<>"",IMAGE(AM{row_num}),"")',
+        f'=IF(AN{row_num}<>"",IMAGE(AN{row_num}),"")',
         t.get("price_official", ""),
         t.get("price_tw", ""),
         t.get("size_setup", ""),
@@ -209,13 +211,13 @@ def push_to_sheet():
 
     # Format header, wrap text, row heights for =IMAGE() previews, and column widths
     col_widths = [
-        150, 125, 220, 140, 130, 105, 145,  # A..G
-        175, 220, 190,                       # H..J image previews
-        210, 220, 175, 85, 85, 85, 165,      # K..Q
-        195, 210, 160, 85, 210, 75, 155,     # R..X
-        250, 240, 165, 230, 145, 260, 160,   # Y..AE
-        240, 220, 320, 240, 240,             # AF..AJ
-        200, 200, 200,                       # AK..AM image URLs
+        150, 125, 220, 140, 130, 105, 145, 100,  # A..H
+        175, 220, 190,                            # I..K image previews
+        210, 220, 175, 85, 85, 85, 165,           # L..R
+        195, 210, 160, 85, 210, 75, 155,          # S..Y
+        250, 240, 165, 230, 145, 260, 160,        # Z..AF
+        240, 220, 320, 240, 240,                  # AG..AK
+        200, 200, 200,                            # AL..AN image URLs
     ]
     num_rows = len(rows)
     num_cols = len(HEADERS)
@@ -251,10 +253,10 @@ def push_to_sheet():
                 "fields": "userEnteredFormat(verticalAlignment,wrapStrategy,textFormat)",
             }
         },
-        # Image columns H..J centered
+        # Image columns I..K centered
         {
             "repeatCell": {
-                "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": num_rows, "startColumnIndex": 7, "endColumnIndex": 10},
+                "range": {"sheetId": sheet_id, "startRowIndex": 1, "endRowIndex": num_rows, "startColumnIndex": 8, "endColumnIndex": 11},
                 "cell": {
                     "userEnteredFormat": {
                         "horizontalAlignment": "CENTER",
@@ -300,14 +302,14 @@ def push_to_sheet():
         if r_idx % 2 == 0:
             fmt_reqs.append({
                 "repeatCell": {
-                    "range": {"sheetId": sheet_id, "startRowIndex": r_idx, "endRowIndex": r_idx + 1, "startColumnIndex": 0, "endColumnIndex": 7},
+                    "range": {"sheetId": sheet_id, "startRowIndex": r_idx, "endRowIndex": r_idx + 1, "startColumnIndex": 0, "endColumnIndex": 8},
                     "cell": {"userEnteredFormat": {"backgroundColor": {"red": 0.976, "green": 0.969, "blue": 0.949}}},
                     "fields": "userEnteredFormat.backgroundColor",
                 }
             })
             fmt_reqs.append({
                 "repeatCell": {
-                    "range": {"sheetId": sheet_id, "startRowIndex": r_idx, "endRowIndex": r_idx + 1, "startColumnIndex": 10, "endColumnIndex": num_cols},
+                    "range": {"sheetId": sheet_id, "startRowIndex": r_idx, "endRowIndex": r_idx + 1, "startColumnIndex": 11, "endColumnIndex": num_cols},
                     "cell": {"userEnteredFormat": {"backgroundColor": {"red": 0.976, "green": 0.969, "blue": 0.949}}},
                     "fields": "userEnteredFormat.backgroundColor",
                 }
@@ -384,7 +386,7 @@ def pull_from_sheet(download_images=True):
             for t in old.get("tents", []):
                 existing_map[t["id"]] = t
 
-    out = run_gsheets(["readonly", "read", SPREADSHEET_ID, f"'{SHEET_TAB}'!A1:AM200", "--json"])
+    out = run_gsheets(["readonly", "read", SPREADSHEET_ID, f"'{SHEET_TAB}'!A1:AN200", "--json"])
     rows = json.loads(out)
     if not rows or len(rows) < 2:
         print(f"No data rows found in '{SHEET_TAB}'.")
@@ -466,6 +468,7 @@ def pull_from_sheet(download_images=True):
             "brand_full": old.get("brand_full") or brand or "—",
             "display_name": name or old.get("display_name", tid),
             "model_code": cell(r, "型號代碼") or "—",
+            "recommended_by": cell(r, "推薦人") or old.get("recommended_by", "Stewen"),
             "status": status,
             "status_code": status_code,
             "category": cell(r, "帳篷形式") or old.get("category", "其他"),

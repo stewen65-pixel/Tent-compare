@@ -368,6 +368,7 @@ for idx, meta in enumerate(TENT_META, start=1):
         "model": r.get("model") or meta["display_name"],
         "model_zh": r.get("model_zh"),
         "model_code": r.get("model_code") or "—",
+        "recommended_by": meta.get("recommended_by", "Stewen"),
         "category": meta["category"],
         "type_detail": r.get("type") or meta["category"],
         "status": meta["status"],

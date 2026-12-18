@@ -8,6 +8,14 @@ body:
       value: |
         為確保帳篷型號、尺寸與規格完全正確，請務必提供**品牌原廠官網的單一商品頁網址**（建議直接使用網站上的 [新增帳篷驗證頁](https://stewen65-pixel.github.io/Tent-compare/add.html) 進行自動驗證後送出）。
   - type: input
+    id: submitter
+    attributes:
+      label: 推薦人暱稱（必填）
+      description: 此暱稱將顯示在帳篷列表的「推薦人」欄位
+      placeholder: 例如：Stewen、小華
+    validations:
+      required: true
+  - type: input
     id: official_url
     attributes:
       label: 原廠官網產品頁網址（必填）

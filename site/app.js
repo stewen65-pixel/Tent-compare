@@ -230,6 +230,7 @@
         const hay = [
           t.brand, t.brand_full, t.display_name, t.model, t.model_code,
           t.category, t.tc_label, t.material_fly, t.user_pros, t.user_cons, t.notes,
+          t.recommended_by,
         ]
           .join(" ")
           .toLowerCase();
@@ -292,7 +293,10 @@
             <div class="card-body">
               <div class="card-kicker">
                 <span class="card-brand">${esc(t.brand)}</span>
-                <span class="mono">${esc(t.model_code.split("（")[0])}</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="badge badge-recommender">推薦人：${esc(t.recommended_by || "Stewen")}</span>
+                  <span class="mono">${esc(t.model_code.split("（")[0])}</span>
+                </span>
               </div>
               <h2 class="card-title">${esc(t.display_name)}</h2>
 
@@ -458,6 +462,7 @@
         title: "二、基本定位與售價",
         rows: [
           { label: "品牌 / 型號代碼", value: (t) => `${t.brand}\n${t.model_code}` },
+          { label: "推薦人", value: (t) => t.recommended_by || "Stewen" },
           { label: "販售狀態", render: (t) => statusBadge(t), rawVal: (t) => t.status },
           { label: "帳篷形式", key: "type_detail" },
           { label: "官方建議人數", key: "capacity" },
@@ -592,6 +597,7 @@
   function renderMatrix() {
     const cols = [
       { key: "display_name", label: "帳篷型號", sticky: true },
+      { key: "recommended_by", label: "推薦人" },
       { key: "dim", label: "原廠尺寸圖", noSort: true },
       { key: "status", label: "狀態" },
       { key: "category", label: "形式" },
@@ -640,6 +646,7 @@
                 <button class="btn btn-sm ${isComp ? "btn-primary" : ""}" style="padding:3px 8px;font-size:0.73rem;" type="button" data-toggle-compare="${esc(t.id)}">${isComp ? "✓ 比較中" : "＋比較"}</button>
               </div>
             </td>
+            <td><span class="badge badge-recommender">${esc(t.recommended_by || "Stewen")}</span></td>
             <td>${dimSrc ? `<img class="matrix-thumb" src="${esc(dimSrc)}" alt="尺寸圖" data-zoom-tent="${esc(t.id)}" data-zoom-idx="0" />` : "—"}</td>
             <td>${statusBadge(t)}</td>
             <td>${esc(t.category)}</td>
@@ -702,7 +709,7 @@
     state.detailId = id;
     state.detailImgIdx = 0;
 
-    $("#detail-kicker").innerHTML = `<span class="card-brand">${esc(t.brand_full)}</span> <span class="mono">${esc(t.model_code)}</span> ${statusBadge(t)}`;
+    $("#detail-kicker").innerHTML = `<span class="card-brand">${esc(t.brand_full)}</span> <span class="mono">${esc(t.model_code)}</span> <span class="badge badge-recommender">推薦人：${esc(t.recommended_by || "Stewen")}</span> ${statusBadge(t)}`;
     $("#detail-title").textContent = t.display_name;
     updateDetailCompareBtn();
 
@@ -833,6 +840,7 @@
       ["項目", ...selected.map((t) => `${t.brand} ${t.display_name}`)],
       ["---", ...selected.map(() => "---")],
       ["狀態", ...selected.map((t) => t.status)],
+      ["推薦人", ...selected.map((t) => t.recommended_by || "Stewen")],
       ["形式", ...selected.map((t) => t.category)],
       ["人數", ...selected.map((t) => t.capacity.split("（")[0])],
       ["展開尺寸", ...selected.map((t) => fmtDims(t))],
@@ -865,7 +873,7 @@
 
   function exportCSV() {
     const headers = [
-      "id", "品牌", "型號名稱", "型號代碼", "狀態", "形式", "建議人數",
+      "id", "品牌", "型號名稱", "型號代碼", "推薦人", "狀態", "形式", "建議人數",
       "展開長度cm", "展開寬度cm", "最高高度cm", "展開尺寸", "開口高度",
       "內帳配置", "內帳尺寸", "收納尺寸", "總重量kg", "重量明細",
       "布料類型", "外帳材質", "內帳底布材質", "耐水壓", "營柱規格",
@@ -876,7 +884,7 @@
     state.tents.forEach((t) => {
       lines.push(
         [
-          t.id, t.brand, t.display_name, t.model_code, t.status, t.category, t.capacity,
+          t.id, t.brand, t.display_name, t.model_code, t.recommended_by || "Stewen", t.status, t.category, t.capacity,
           t.length_cm, t.width_cm, t.height_cm, t.size_setup, t.door_height,
           t.inner_tent, t.size_inner, t.size_packed, t.weight_kg, t.weight_total,
           t.tc_label, t.material_fly, t.material_inner_floor, t.waterproof, t.material_pole,
