@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>帳篷候選清單｜原廠規格查證與比較</title>
+  <title>帳篷候選清單｜規格與並列比較</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -24,7 +24,6 @@
           <div>
             <h1 class="brand-title">
               帳篷候選清單
-              <span class="verified-chip">原廠官網規格查證</span>
             </h1>
             <p class="brand-sub" id="header-meta">載入中...</p>
           </div>
@@ -51,10 +50,6 @@
         </button>
         <button class="nav-tab" data-view="matrix" role="tab" aria-selected="false">
           完整規格總表
-        </button>
-        <button class="nav-tab" data-view="audit" role="tab" aria-selected="false">
-          原廠查證修正紀錄
-          <span class="tab-count tab-count-warn" id="count-audit">!</span>
         </button>
       </nav>
     </div>
@@ -144,15 +139,6 @@
       <div class="matrix-wrap">
         <table class="matrix-table" id="matrix-table"></table>
       </div>
-    </section>
-
-    <!-- VIEW 4: AUDIT / DISCREPANCIES -->
-    <section id="view-audit" class="view-panel">
-      <div class="audit-banner">
-        <h2>原廠官網查證與原表修正重點</h2>
-        <p>以下列出所有與原始筆記清單不一致、已停產、已改款升級，或先前漏填／誤植的規格，皆已依各品牌原廠官方網站、官方尺寸圖與說明書查證修正。</p>
-      </div>
-      <div class="audit-grid" id="audit-grid"></div>
     </section>
   </main>
 

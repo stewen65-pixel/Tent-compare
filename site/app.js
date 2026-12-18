@@ -326,7 +326,6 @@
     renderDock();
     if (view === "compare") renderCompare();
     if (view === "matrix") renderMatrix();
-    if (view === "audit") renderAudit();
   }
 
   // ---------- Compare Selection ----------
@@ -356,8 +355,6 @@
     const cc = $("#count-compare");
     cc.textContent = state.compareIds.length;
     cc.style.display = state.compareIds.length > 0 ? "" : "none";
-    const totalDisc = state.tents.reduce((s, t) => s + (t.discrepancies?.length || 0), 0);
-    $("#count-audit").textContent = `${totalDisc} 項`;
   }
 
   function renderDock() {
@@ -384,7 +381,7 @@
   // ---------- Header & Category Pills ----------
   function renderHeader() {
     const m = state.meta;
-    $("#header-meta").textContent = `共 ${state.tents.length} 頂候選帳篷・原廠規格與尺寸圖查證・最後更新：${m.updated_at || "—"}`;
+    $("#header-meta").textContent = `共 ${state.tents.length} 頂候選帳篷・最後更新：${m.updated_at || "—"}`;
 
     const cats = ["全部", ...Array.from(new Set(state.tents.map((t) => t.category)))];
     $("#category-pills").innerHTML = cats
@@ -447,7 +444,6 @@
         const isComp = state.compareIds.includes(t.id);
         const isNewest = t.order === maxOrder && maxOrder > 0;
         const dimCount = (t.images?.dim_diagrams || []).length;
-        const discCount = (t.discrepancies || []).length;
 
         return `
           <article class="tent-card ${isComp ? "is-compared" : ""}">
@@ -479,7 +475,6 @@
                 <span class="badge ${t.is_tc ? "badge-tc" : "badge-neutral"}">${esc(t.tc_label)}</span>
                 ${t.inner_included ? `<span class="badge badge-active">標配內帳</span>` : `<span class="badge badge-neutral">內帳另購/無</span>`}
                 ${t.stove_hole_bool === true ? `<span class="badge badge-stove">🔥 柴爐孔</span>` : ""}
-                ${discCount > 0 ? `<span class="badge badge-warn">原廠查證 ${discCount} 筆提醒</span>` : ""}
               </div>
 
               <div class="spec-mini-grid">
@@ -671,20 +666,10 @@
         ],
       },
       {
-        title: "四、個人心得與原廠查證",
+        title: "四、心得筆記與官方連結",
         rows: [
           { label: "優點筆記", value: (t) => formatNotesPlain(getCombinedNotes(t).pros) },
           { label: "缺點筆記", value: (t) => formatNotesPlain(getCombinedNotes(t).cons) },
-          {
-            label: "原廠查證修正項目",
-            render: (t) =>
-              t.discrepancies?.length
-                ? `<ul style="margin:0;padding-left:16px;font-size:0.8rem;color:#6e400b;">${t.discrepancies
-                    .map((d) => `<li>${esc(d)}</li>`)
-                    .join("")}</ul>`
-                : "與原廠規格一致",
-            rawVal: (t) => (t.discrepancies || []).join(";"),
-          },
           {
             label: "官方頁面連結",
             alwaysShow: true,
@@ -842,32 +827,6 @@
     $("#matrix-table").innerHTML = thead + tbody;
   }
 
-  // ---------- View 4: Audit / Discrepancies ----------
-  function renderAudit() {
-    $("#audit-grid").innerHTML = state.tents
-      .map((t) => {
-        const items = t.discrepancies || [];
-        return `
-          <div class="audit-card">
-            <div class="audit-card-head">
-              <div>
-                <div class="card-kicker"><span class="card-brand">${esc(t.brand)}</span> <span class="mono">${esc(t.model_code.split("（")[0])}</span></div>
-                <h3 style="margin:3px 0 0;font-size:1rem;">${esc(t.display_name)}</h3>
-              </div>
-              <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
-                ${statusBadge(t)}
-                <button class="btn btn-sm" type="button" data-open-detail="${esc(t.id)}">看規格</button>
-              </div>
-            </div>
-            <ul class="audit-list">
-              ${items.length ? items.map((d) => `<li>${esc(d)}</li>`).join("") : "<li>所有核心規格皆與原廠一致。</li>"}
-            </ul>
-            ${t.official_url ? `<div style="margin-top:10px;font-size:0.78rem;"><a href="${esc(t.official_url)}" target="_blank" rel="noopener">查證來源：${esc(t.official_url)} ↗</a></div>` : ""}
-          </div>`;
-      })
-      .join("");
-  }
-
   // ---------- Detail Modal ----------
   function updateDetailCompareBtn() {
     const btn = $("#detail-compare-btn");
@@ -966,15 +925,6 @@
               <ul style="margin:0;padding-left:18px;font-size:0.85rem;display:flex;flex-direction:column;gap:4px;">
                 ${t.features.map((f) => `<li>${esc(f)}</li>`).join("")}
               </ul>
-            </div>`
-          : ""
-      }
-
-      ${
-        t.discrepancies?.length
-          ? `<div class="discrepancy-box">
-              <h4>⚠️ 原廠官網查證與原表修正</h4>
-              <ul>${t.discrepancies.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
             </div>`
           : ""
       }
@@ -1342,7 +1292,6 @@
     renderDock();
     if (state.activeView === "compare") renderCompare();
     if (state.activeView === "matrix") renderMatrix();
-    if (state.activeView === "audit") renderAudit();
   }
 
   // ---------- Bootstrap ----------
