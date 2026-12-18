@@ -2,8 +2,8 @@
 window.TENT_DATA = {
   "meta": {
     "title": "帳篷候選清單｜原廠規格查證與比較",
-    "updated_at": "2026-12-18 13:30",
-    "count": 11,
+    "updated_at": "2026-12-18 13:46",
+    "count": 12,
     "default_compare_ids": [
       "zanearts-lolo-m",
       "sabbatical-morning-glory-tc",
@@ -1114,6 +1114,97 @@ window.TENT_DATA = {
     },
     {
       "order": 11,
+      "id": "pomoly-barracuda-2",
+      "brand": "POMOLY",
+      "brand_full": "POMOLY",
+      "display_name": "Barracuda 2（バラクーダ 2）",
+      "model": "Barracuda 2（バラクーダ 2）",
+      "model_zh": null,
+      "model_code": "Barracuda 2（2026 New Arrival）",
+      "recommended_by": "江明",
+      "category": "圓頂帳",
+      "type_detail": "自立式圓頂柴爐熱帳（Freestanding Dome Hot Tent；4季可用、單層開放空間、雙門可換透明TPU與紗網門）",
+      "status": "預購新品（2026 新款）",
+      "status_code": "active",
+      "capacity": "2 人（柴爐併用 2 人用）",
+      "price_official": "US$369.00（POMOLY 官網定價，2026 預購新款）；日本正規經銷（風街道具店）¥74,800（含稅，2027/1 預計到貨）",
+      "price_official_short": "US$369.00（官網）／¥74,800 含稅（附 TPU 門＋紗網門）",
+      "price_tw": "無台灣代理（官網 US$369 約 NT$1.2萬／日本經銷 ¥74,800）",
+      "price_tw_short": "無台灣代理（官網 US$369 約 NT$1.2萬／日本經銷 ¥74,800）",
+      "price_twd_sort": 12000,
+      "size_setup": "400 × 265 × 190 cm（13.1 × 8.7 × 6.23 ft；底面積約 6.0 ㎡ / 64.6 sq ft；中央直邊 210cm、兩端寬 150cm）",
+      "length_cm": 400,
+      "width_cm": 265,
+      "height_cm": 190,
+      "door_height": "原廠未標示精確門洞高度（頂高 190cm，官方說明大多數成人於中央區域可直立）",
+      "door_height_cm": null,
+      "size_inner": "無標配內帳（單層開放式庇護空間約 6.0 ㎡，可擺放行軍床與柴爐）",
+      "size_vestibule": null,
+      "size_packed": "原廠規格表未標示收納尺寸（附專用收納袋）",
+      "weight_kg": 5.7,
+      "weight_total": "本體 3.4kg (7.5lb)＋營柱 2.3kg (5.1lb)＝約 5.7kg（不含可拆式 TPU 門、紗網門、營釘與營繩配件；原廠未另列全配總重）",
+      "weight_breakdown": "帳篷本體 3.4kg (7.5lb)／7001 鋁合金營柱 2.3kg (5.1lb)；TPU 門、紗網門、營釘與營繩重量原廠未另標示",
+      "is_tc": false,
+      "tc_label": "化纖 (40D 矽膠抗撕裂尼龍)",
+      "material_fly": "40D 抗撕裂矽膠尼龍（40D Ripstop Silnylon），PU 塗層（耐水壓 3,000mm）、全縫線熱壓防水膠條；YKK 拉鍊；附內側雪裙；顏色：日落黃（Sunset Yellow）",
+      "material_inner": "無內帳（單層結構；標配可拆式紗網門×1、可拆式透明 TPU 門×1）",
+      "material_floor": "無一體底布（附內側雪裙阻擋風雨濺水與昆蟲）",
+      "material_inner_floor": "內帳：無內帳（單層結構；標配可拆式紗網門×1、可拆式透明 TPU 門×1） ／ 底布：無一體底布（附內側雪裙阻擋風雨濺水與昆蟲）",
+      "material_pole": "7001 鋁合金營柱（自立式圓頂交叉結構，重 2.3kg）",
+      "waterproof": "外帳 3,000 mm（全縫線熱壓防水膠條加工）",
+      "waterproof_mm": 3000,
+      "inner_included": true,
+      "inner_tent": "無標配內帳（單層自立式圓頂帳；標配紗網門×1＋可拆式透明 TPU 門×1）",
+      "stove_hole_bool": true,
+      "stove_hole": "true：標配耐熱柴爐煙囪孔（設計於三支營柱交叉位置，由營柱框架與強化布料雙重支撐，穩定性高）",
+      "pegs": "7075 鋁合金營釘（長 25cm / 9.8in；原廠規格表未標示支數）",
+      "accessories": "Barracuda 2 帳篷本體×1、紗網門×1、可拆式透明 TPU 門×1、7001 鋁合金營柱組×1、7075 鋁合金營釘（25cm）×1組、營繩組×1（8 處拉繩點）、收納袋×1",
+      "features": [
+        "自立式圓頂結構，未下釘前即可成型並輕鬆調整營位角度",
+        "40D 抗撕裂矽膠尼龍＋PU 塗層，耐水壓 3,000mm 且全縫線熱壓防水膠條，本體＋營柱僅 5.7kg 相當輕量",
+        "頂高 190cm，中央區域可直立活動，6.0㎡ 底面積適合 2 人搭配行軍床與柴爐使用",
+        "標配可拆式透明 TPU 門與紗網門（雙出入口），雨雪天依然保有採光與景觀視野",
+        "耐熱煙囪孔配置於三支營柱交叉處，兼顧煙囪穩定度與布料強度",
+        "附內側雪裙（Inner Snow Skirt）、2 個大紗網窗與多個通風口，採用 YKK 拉鍊"
+      ],
+      "user_length_note": "400 cm（自立式圓頂，8 處拉繩點）",
+      "user_price_note": "US$369",
+      "user_pros": "",
+      "user_cons": "",
+      "discrepancies": [],
+      "notes": "2026 年 POMOLY 新款預購品（Barracuda 系列另有大型 4 人雙煙囪孔款 Barracuda 4）。POMOLY 官網對 curl 回應 403，完整規格與原廠 TENT SIZE 二視尺寸圖係綜合 POMOLY 官網搜尋索引與日本正規經銷商「風街道具店」轉載之原廠規格表與官方圖檔查證。推薦人：江明。",
+      "official_url": "https://www.pomoly.com/%E3%80%90Pre-Order%E3%80%91Barracuda-2-Camping-Hot-Tent-2P-Freestanding-Dome-Tent-POMOLY-New-Arrival-2026-p2832525.html",
+      "ref_url": "https://kazemachitools.com/?pid=195220390",
+      "sources": [
+        {
+          "url": "https://www.pomoly.com/%E3%80%90Pre-Order%E3%80%91Barracuda-2-Camping-Hot-Tent-2P-Freestanding-Dome-Tent-POMOLY-New-Arrival-2026-p2832525.html",
+          "used_for": "原廠型號、售價 US$369、40D Ripstop Silnylon 3000mm、重量 3.4kg/2.3kg、190cm 高、6.0㎡ 面積"
+        },
+        {
+          "url": "https://kazemachitools.com/?pid=195220390",
+          "used_for": "日本正規經銷轉載之原廠完整規格表、配件清單、日本定價 ¥74,800，以及官方 TENT SIZE 上視／側視尺寸圖與產品照片"
+        }
+      ],
+      "images": {
+        "photo": "images/pomoly-barracuda-2_official_photo.jpg",
+        "field_photo": "images/pomoly-barracuda-2_photo.jpg",
+        "official_photo_url": "https://img07.shop-pro.jp/PA01341/747/product/195220390.jpg?cmsp_timestamp=20261214123511",
+        "official_dim_url": "https://img07.shop-pro.jp/PA01341/747/product/195220390_o2.jpg?cmsp_timestamp=20261214123511",
+        "official_dim2_url": "https://img07.shop-pro.jp/PA01341/747/product/195220390_o3.jpg?cmsp_timestamp=20261214123511",
+        "dim_diagrams": [
+          {
+            "src": "images/pomoly-barracuda-2_official_dim1.jpg",
+            "label": "原廠上視尺寸圖（400×265cm・側壁210cm・端寬150cm・標示煙囪孔）"
+          },
+          {
+            "src": "images/pomoly-barracuda-2_official_dim2.jpg",
+            "label": "原廠側視尺寸圖（長 400cm × 頂高 190cm）"
+          }
+        ]
+      }
+    },
+    {
+      "order": 12,
       "id": "ratelworks-horn",
       "brand": "RATEL WORKS",
       "brand_full": "RATEL WORKS（ラーテルワークス）",
