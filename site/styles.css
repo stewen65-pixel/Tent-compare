@@ -212,6 +212,29 @@ a:hover {
   font-size: 0.8rem;
 }
 
+.btn-wip {
+  background: var(--surface-soft);
+  border: 1px dashed var(--border-strong);
+  color: var(--ink-muted);
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.btn-wip:hover {
+  background: var(--surface-soft);
+}
+
+.wip-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
 /* Primary Navigation Tabs */
 .nav-tabs {
   display: flex;

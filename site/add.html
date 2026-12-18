@@ -24,9 +24,9 @@
           <div>
             <h1 class="brand-title">
               新增帳篷到候選清單
-              <span class="verified-chip">原廠官網驗證機制</span>
+              <span class="wip-tag" style="font-size:0.74rem;padding:2px 8px;">WIP 開發中</span>
             </h1>
-            <p class="brand-sub">必須提供原廠官方產品頁面作為唯一型號判定依據</p>
+            <p class="brand-sub">功能調整中，完成後將開放免登入直接送出</p>
           </div>
         </div>
         <div class="header-actions">
@@ -37,6 +37,15 @@
   </header>
 
   <main class="add-container">
+    <div class="audit-banner" style="margin-bottom:0;">
+      <h2>🚧 功能開發中（WIP）</h2>
+      <p>「新增帳篷」功能目前正在串接免登入後端系統中，暫時尚未開放送出。完成後就會重新上線！如需新增帳篷，請先直接傳原廠產品頁網址給 Stewen。</p>
+      <div style="margin-top:12px;">
+        <a class="btn btn-sm btn-primary" href="index.html">← 回到帳篷清單與並列比較</a>
+      </div>
+    </div>
+
+    <div class="step-card is-locked" aria-hidden="true" style="display:none;">
     <div class="add-rule-banner">
       <h2>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
@@ -160,6 +169,7 @@
         <p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">讀取中...</p>
       </div>
     </section>
+    </div>
   </main>
 
   <script src="data/tents.js"></script>
