@@ -1,0 +1,53 @@
+{
+  "id": "tiitent-space-pro-chimney",
+  "brand": "TiiTENT",
+  "model": "SPACE PRO 太空帳 - 氣窗版（煙囪款）",
+  "model_zh": "SPACE PRO 太空帳 氣窗版（煙囪款）",
+  "model_code": "SPACE PRO（氣窗版・煙囪款）",
+  "official_url": "https://www.truvii.com.tw/SalePage/Index/10162001?lang=zh-TW",
+  "other_urls": [],
+  "type": "大型四面開窗 TC 太空帳／庇護帳（中央主柱＋前後 A 門柱＋兩側雙環拱柱結構；四面皆可全開，可另購內掛帳）",
+  "capacity": "約 4～6 人（官方尺寸圖示意半邊空間可排 6 名成人；標配不含內帳，可另購 1/2 內掛帳）",
+  "price_official": "單主帳建議售價 NT$39,800（官網優惠價 NT$35,820，不含內帳）；含 TPU 觀景窗兩入組建議售價 NT$44,000（優惠價 NT$39,600）；軍綠／卡其兩色",
+  "price_tw": "NT$35,820（官方商城 Truvii，建議售價 NT$39,800；含 TPU 觀景窗兩入組 NT$39,600，內掛帳需另購）",
+  "size_setup": "450 × 450 × 240(H) cm（中央營柱三格調節可至 246cm；側門寬 210cm＋兩側各 120cm，前後門寬 260cm＋兩側各 95cm）",
+  "size_inner": "標配無內帳（單層開放 450×450cm 空間；可依需求另購 1/2 內掛帳或 1/4 內掛帳）",
+  "size_vestibule": null,
+  "size_packed": "82 × 36 × 28 cm",
+  "height_max": "240",
+  "door_height": "前 A 門 190cm／側圓拱門 175cm／後小 A 門 160cm（三格調節可至 167cm）",
+  "length_cm": 450,
+  "width_cm": 450,
+  "height_cm": 240,
+  "weight_total": "21.6 kg（官方規格欄標示）",
+  "weight_kg": 21.6,
+  "weight_breakdown": null,
+  "material_fly": "T/C 科技棉 230GSM（65% 聚酯纖維、35% 棉）、高效型防潑水、防霉處理、遮蔽 99% 紫外線 UPF50+；附雪裙；兩旁帳門新增氣窗",
+  "material_inner": "標配無內帳（1/2 內掛帳與 TPU 觀景窗皆為選配）",
+  "material_floor": "無一體底布（附外帳全周雪裙）",
+  "material_pole": "7001 航太鋁合金：中央營柱 D32mm×240cm（4截，三格可調至246cm）×1、前營柱 D22mm×220cm（4截）×2＋A型連接器×1、後營柱 D22mm×160cm（3截，三格可調至167cm）×1、側營柱 D16mm×620cm（11截）×2",
+  "waterproof": "350–500 mm（T/C 科技棉布料依靠棉纖維吸水膨脹密實防水，搭配高效防潑水加工）",
+  "is_tc": true,
+  "inner_tent": "不含，需另購專用內掛帳（可另購 TPU 觀景窗兩入組）",
+  "stove_hole": "true：煙囪款標配柴爐煙囪孔（附可捲收防雨蓋布，適合冬季帳內搭配柴爐使用）",
+  "accessories": "外帳、中央營柱×1、前營柱×2＋A型連接器×1、後營柱×1、側營柱×2、營柱袋、營釘×15、營釘袋（內掛帳與 TPU 觀景窗需另購）",
+  "pegs": "15 支（附營釘袋）",
+  "features": [
+    "450×450×240cm 方正超大空間，A 字結構搭配雙環側拱柱消除傳統單峰帳壓迫感，四面皆可全開展開",
+    "230GSM T/C 科技棉（65%聚酯纖維／35%棉），兼具遮光隔熱、防霉處理、高效防潑水與 UPF50+ 抗紫外線",
+    "2024 氣窗版兩旁帳門新增通風氣窗，大幅提升炎熱與潮濕環境下的空氣對流並減少返潮結露",
+    "煙囪款標配冬季專用柴爐煙囪孔，並配備雪裙、中柱防移位保護套、中柱吊環、地釘環與左右雙環新風繩拉點",
+    "全套 7001 航太鋁合金營柱（中央柱與後門柱具三格高度微調，可調高至 246cm／167cm）",
+    "支援選配 TPU 透明觀景窗（拉鍊結合＋穩定扣點）與內掛帳，彈性切換客廳帳、寢室帳或冬季柴爐聚會空間"
+  ],
+  "discrepancies": [],
+  "notes": "官方 2024 最新氣窗改版（煙囪款），提供軍綠與卡其兩色，另有無煙囪孔版本。產地：中國（台灣品牌設計）。新帳 T/C 科技棉初期遇大雨可能微量滲水，經數次雨水／濕氣讓棉纖維膨脹密實後可達最佳防水狀態。",
+  "official_dim_images": [
+    "tiitent-space-pro-chimney_official_dim1.jpg",
+    "tiitent-space-pro-chimney_official_dim2.jpg",
+    "tiitent-space-pro-chimney_official_dim3.jpg"
+  ],
+  "sources": [
+    {"url": "https://www.truvii.com.tw/SalePage/Index/10162001?lang=zh-TW", "used_for": "官方商品頁規格（450×450×240cm、收納 82×36×28cm、21.6kg、耐水壓 350–500mm、7001 鋁合金營柱、售價 NT$35,820／原價 NT$39,800）、官方三視尺寸圖（26.jpg）、營柱配件圖（25.jpg）、T/C 230GSM 布料規格圖（14.jpg）"}
+  ]
+}

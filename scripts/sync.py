@@ -451,7 +451,7 @@ def pull_from_sheet(download_images=True):
         tc_val = cell(r, "TC棉外帳")
         is_tc = tc_val in ("是", "TRUE", "true", "Yes", "yes")
         wp_text = cell(r, "耐水壓")
-        if is_tc and ("未標示" in wp_text or "無標示" in wp_text):
+        if is_tc:
             wp_mm = None
         else:
             wp_mm = to_num(wp_text) if "mm" in wp_text.lower() else old.get("waterproof_mm")

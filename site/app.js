@@ -93,7 +93,10 @@
 
   function fmtWaterproof(t) {
     if (t.waterproof_mm) return `${t.waterproof_mm.toLocaleString()} mm`;
-    if (t.is_tc) return "TC 撥水加工";
+    if (t.is_tc) {
+      const m = String(t.waterproof || "").match(/\d+[–\-~～]\d+\s*mm/i);
+      return m ? `TC ${m[0]}` : "TC 撥水加工";
+    }
     return t.waterproof || "—";
   }
 
