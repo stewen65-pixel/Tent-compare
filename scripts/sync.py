@@ -750,16 +750,46 @@ def delete_cloud_note(tent_id, note_id):
     print(f"已刪除雲端筆記 {tent_id}/{note_id}")
 
 
+def show_worker_digest():
+    data = worker_api("GET", "/api/digest")
+    dig = data.get("digest") or {}
+    pending = data.get("recent_pending") or []
+    print(f"服務：{data.get('service', 'tent-compare-api')}")
+    print(f"排程：{data.get('cron_schedule', '—')}")
+    print(
+        f"狀態：待收錄 {data.get('pending_count', 0)} 筆（歷史總計 {data.get('total_requests_count', 0)} 筆）"
+        f"｜雲端筆記 {data.get('total_notes_count', 0)} 則"
+    )
+    print(f"最後紀錄時間：{dig.get('last_checked_at') or '尚未執行'}（來源：{dig.get('last_trigger') or '—'}）")
+    if pending:
+        print("最近待收錄項目：")
+        for r in pending:
+            price = f" | 參考價={r.get('tw_price_note')}" if r.get("tw_price_note") else ""
+            print(f"  [{r.get('id')}] {r.get('title', '—')}（推薦人：{r.get('submitter', '—')}{price}）")
+            print(f"    {r.get('official_url', '')}")
+
+
+def trigger_worker_cron(force=False):
+    res = worker_api("POST", "/api/cron/run", body={"force": bool(force)}, admin=True)
+    dig = res.get("digest") or {}
+    print(
+        f"手動巡檢完成：persisted={res.get('persisted')} | "
+        f"pending={res.get('pending_count', 0)} | notes={res.get('total_notes_count', 0)} | "
+        f"last_checked_at={dig.get('last_checked_at')}"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description="Sync Tent Comparison Web App with Google Sheet & Cloudflare Worker")
     parser.add_argument(
         "action",
-        choices=["pull", "push", "inbox", "mark-done", "notes", "delete-note", "fetch-page", "download-image", "add-tent", "verify"],
-        help="pull: Sheet->Web; push: Web->Sheet; inbox: list Worker requests; mark-done: mark request done; notes: list cloud notes; delete-note: admin delete note; fetch-page: fetch official page; download-image: save image to site/images; add-tent: append tent JSON; verify: validate data and images",
+        choices=["pull", "push", "inbox", "digest", "cron-run", "mark-done", "notes", "delete-note", "fetch-page", "download-image", "add-tent", "verify"],
+        help="pull: Sheet->Web; push: Web->Sheet; inbox: list Worker requests; digest: show Worker 24/7 patrol digest; cron-run: trigger Worker patrol (admin); mark-done: mark request done; notes: list cloud notes; delete-note: admin delete note; fetch-page: fetch official page; download-image: save image to site/images; add-tent: append tent JSON; verify: validate data and images",
     )
     parser.add_argument("args", nargs="*", help="Optional positional args")
     parser.add_argument("--no-download", action="store_true", help="Skip downloading new remote images during pull")
     parser.add_argument("--all", action="store_true", help="Show all requests (not only pending) in inbox")
+    parser.add_argument("--force", action="store_true", help="Force notification/persist when running cron-run")
     parser.add_argument("--tent-id", default="", help="Associated tent ID when marking a request done")
     parser.add_argument("--out", default="", help="Output file path or image basename")
     parsed = parser.parse_args()
@@ -767,6 +797,10 @@ def main():
         push_to_sheet()
     elif parsed.action == "inbox":
         list_inbox_requests(status="all" if parsed.all else "pending")
+    elif parsed.action == "digest":
+        show_worker_digest()
+    elif parsed.action == "cron-run":
+        trigger_worker_cron(force=parsed.force)
     elif parsed.action == "mark-done":
         if not parsed.args:
             parser.error("mark-done requires <req_id>")

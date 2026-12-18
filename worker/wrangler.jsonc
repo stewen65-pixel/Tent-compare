@@ -12,6 +12,11 @@
       "id": "cc8d5507e86b4097a42f0a20b8e3e1ec"
     }
   ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
   "observability": {
     "enabled": true,
     "logs": {

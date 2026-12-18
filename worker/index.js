@@ -69,6 +69,9 @@ const TRACKING_PARAMS = [
 
 const KV_REQUESTS_KEY = "requests:list";
 const KV_NOTES_KEY = "notes:all";
+const KV_DIGEST_KEY = "digest:state";
+const CRON_SCHEDULE_LABEL = "每 5 分鐘自動巡檢一次（有異動立即寫入與通知，無異動每小時更新心跳）";
+const DEFAULT_GITHUB_REPO = "stewen65-pixel/Tent-compare";
 const MAX_HTML_BYTES = 65536;
 const MAX_REQUESTS = 120;
 const MAX_NOTES_PER_TENT = 100;
@@ -115,7 +118,15 @@ async function timingSafeStringEqual(provided, expected) {
     crypto.subtle.digest("SHA-256", encoder.encode(String(provided))),
     crypto.subtle.digest("SHA-256", encoder.encode(String(expected))),
   ]);
-  return crypto.subtle.timingSafeEqual(a, b);
+  if (typeof crypto.subtle.timingSafeEqual === "function") {
+    return crypto.subtle.timingSafeEqual(a, b);
+  }
+  const va = new Uint8Array(a);
+  const vb = new Uint8Array(b);
+  if (va.length !== vb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < va.length; i++) diff |= va[i] ^ vb[i];
+  return diff === 0;
 }
 
 function generateSecureToken(byteLen = 16) {
@@ -647,6 +658,303 @@ async function handleDeleteNote(request, env, tentId, noteId) {
   return jsonResponse(request, { ok: true, deleted: noteId }, 200);
 }
 
+// ---------- 24/7 Scheduled Patrol (Cloudflare Cron Trigger) ----------
+async function readDigestState(env) {
+  const data = await env.TENT_KV.get(KV_DIGEST_KEY, "json");
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    return {
+      last_checked_at: data.last_checked_at || null,
+      last_trigger: data.last_trigger || null,
+      last_pending_count: Number(data.last_pending_count || 0),
+      last_notes_count: Number(data.last_notes_count || 0),
+      last_pending_sig: String(data.last_pending_sig || ""),
+      last_notes_sig: String(data.last_notes_sig || ""),
+      last_new_requests: Number(data.last_new_requests || 0),
+      last_new_notes: Number(data.last_new_notes || 0),
+      notified_request_ids: Array.isArray(data.notified_request_ids) ? data.notified_request_ids : [],
+      notified_note_ids: Array.isArray(data.notified_note_ids) ? data.notified_note_ids : [],
+      last_notify_channels: Array.isArray(data.last_notify_channels) ? data.last_notify_channels : [],
+    };
+  }
+  return {
+    last_checked_at: null,
+    last_trigger: null,
+    last_pending_count: 0,
+    last_notes_count: 0,
+    last_pending_sig: "",
+    last_notes_sig: "",
+    last_new_requests: 0,
+    last_new_notes: 0,
+    notified_request_ids: [],
+    notified_note_ids: [],
+    last_notify_channels: [],
+  };
+}
+
+function flattenNotes(notesMap) {
+  const flat = [];
+  for (const [tentId, arr] of Object.entries(notesMap || {})) {
+    if (!Array.isArray(arr)) continue;
+    for (const n of arr) {
+      flat.push({
+        id: n.id,
+        tent_id: tentId,
+        type: n.type,
+        author: n.author,
+        text: n.text,
+        created_at: n.created_at,
+      });
+    }
+  }
+  return flat;
+}
+
+async function createGithubIssueForRequest(env, reqItem) {
+  const token = String(env.GITHUB_TOKEN || "").trim();
+  if (!token) return { sent: false, reason: "no_token" };
+
+  const repo = String(env.GITHUB_REPO || DEFAULT_GITHUB_REPO).trim();
+  const title = `[新增帳篷] ${(reqItem.official_title || reqItem.brand_hint || reqItem.official_url || reqItem.id).slice(0, 72)}`;
+  const body = [
+    "### 24 小時雲端巡檢偵測到新帳篷申請",
+    `- **申請編號**：\`${reqItem.id}\``,
+    `- **推薦人**：${reqItem.submitter || "匿名"}`,
+    `- **原廠產品頁網址**：${reqItem.official_url || "—"}`,
+    `- **官方標題**：${reqItem.official_title || "—"}`,
+    reqItem.tw_price_note ? `- **台灣參考售價**：${reqItem.tw_price_note}` : null,
+    reqItem.pros ? `- **優點／想比較原因**：${reqItem.pros}` : null,
+    reqItem.cons ? `- **疑問／擔心缺點**：${reqItem.cons}` : null,
+    `- **提交時間**：${reqItem.submitted_at || "—"}`,
+    "",
+    "打開 Antigravity 雲端專案「帳篷候選清單」說一聲「幫我收錄待加入帳篷」，即可依原廠官網查證規格與尺寸圖並同步更新 Google Sheet 與網頁。",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const resp = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": "tent-compare-api-worker",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({
+      title,
+      body,
+      labels: ["tent-request"],
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  return { sent: resp.ok, status: resp.status };
+}
+
+async function sendWebhookAlert(env, summaryText, details) {
+  const webhookUrl = String(env.NOTIFY_WEBHOOK_URL || "").trim();
+  if (!webhookUrl || !/^https:\/\//i.test(webhookUrl)) {
+    return { sent: false, reason: "no_webhook" };
+  }
+
+  let headers = { "Content-Type": "application/json" };
+  let body;
+  if (/discord(?:app)?\.com\/api\/webhooks\//i.test(webhookUrl)) {
+    body = JSON.stringify({ content: summaryText.slice(0, 1900) });
+  } else if (/hooks\.slack\.com\//i.test(webhookUrl)) {
+    body = JSON.stringify({ text: summaryText.slice(0, 3000) });
+  } else if (/ntfy\.sh\//i.test(webhookUrl)) {
+    headers = {
+      "Content-Type": "text/plain; charset=utf-8",
+      Title: "Tent-compare: New candidate data",
+      Tags: "tent,bell",
+    };
+    body = summaryText;
+  } else {
+    body = JSON.stringify({ text: summaryText, ...details });
+  }
+
+  const resp = await fetch(webhookUrl, {
+    method: "POST",
+    headers,
+    body,
+    signal: AbortSignal.timeout(8000),
+  });
+  return { sent: resp.ok, status: resp.status };
+}
+
+async function runScheduledCheck(env, { trigger = "cron", force = false } = {}) {
+  const [requests, notesMap, prevState] = await Promise.all([
+    readRequests(env),
+    readNotesMap(env),
+    readDigestState(env),
+  ]);
+
+  const pending = requests.filter((r) => r.status === "pending");
+  const allNotes = flattenNotes(notesMap);
+  const notifiedReqSet = new Set(prevState.notified_request_ids);
+  const notifiedNoteSet = new Set(prevState.notified_note_ids);
+
+  const newRequests = pending.filter((r) => !notifiedReqSet.has(r.id));
+  const newNotes = allNotes.filter((n) => !notifiedNoteSet.has(n.id));
+  const channelsUsed = [];
+
+  const shouldNotify = newRequests.length > 0 || newNotes.length > 0 || (force && pending.length > 0);
+  if (shouldNotify) {
+    const reqsToReport = newRequests.length > 0 ? newRequests : pending;
+
+    if (env.GITHUB_TOKEN && newRequests.length > 0) {
+      let ghOkCount = 0;
+      for (const reqItem of newRequests.slice(0, 5)) {
+        try {
+          const r = await createGithubIssueForRequest(env, reqItem);
+          if (r.sent) {
+            ghOkCount += 1;
+            notifiedReqSet.add(reqItem.id);
+          }
+        } catch (_) {}
+      }
+      if (ghOkCount > 0) channelsUsed.push(`github_issue(${ghOkCount})`);
+    }
+
+    if (env.NOTIFY_WEBHOOK_URL) {
+      const lines = [
+        `🏕️ 帳篷候選清單定時巡檢：目前共 ${pending.length} 筆待收錄帳篷（本次新增 ${newRequests.length} 筆申請、${newNotes.length} 則筆記）`,
+      ];
+      for (const r of reqsToReport.slice(0, 5)) {
+        lines.push(`• [待收錄] ${r.official_title || r.brand_hint || r.host}（推薦人：${r.submitter || "匿名"}）${r.official_url}`);
+      }
+      for (const n of newNotes.slice(0, 5)) {
+        lines.push(`• [${n.type === "pro" ? "優點" : "缺點"}筆記] ${n.tent_id}｜${n.author}：${n.text}`);
+      }
+      lines.push("👉 查看待收錄清單：https://stewen65-pixel.github.io/Tent-compare/add.html#pending-section");
+
+      try {
+        const wRes = await sendWebhookAlert(env, lines.join("\n"), {
+          pending_count: pending.length,
+          new_requests: newRequests,
+          new_notes: newNotes,
+        });
+        if (wRes.sent) {
+          channelsUsed.push("webhook");
+          newRequests.forEach((r) => notifiedReqSet.add(r.id));
+          newNotes.forEach((n) => notifiedNoteSet.add(n.id));
+        }
+      } catch (_) {}
+    }
+  }
+
+  const pendingSig = pending.map((r) => r.id).join(",");
+  const notesSig = `${allNotes.length}:${allNotes.map((n) => n.id).sort().join(",")}`;
+  const prevMs = prevState.last_checked_at ? Date.parse(prevState.last_checked_at) : 0;
+  const elapsedMs = Number.isFinite(prevMs) && prevMs > 0 ? Date.now() - prevMs : Infinity;
+  const heartbeatDue = elapsedMs >= 55 * 60 * 1000;
+  const stateChanged =
+    !prevState.last_checked_at ||
+    pending.length !== prevState.last_pending_count ||
+    allNotes.length !== prevState.last_notes_count ||
+    pendingSig !== (prevState.last_pending_sig || "") ||
+    notesSig !== (prevState.last_notes_sig || "") ||
+    channelsUsed.length > 0;
+  const shouldPersist = force || trigger === "manual" || stateChanged || heartbeatDue;
+
+  const nextState = {
+    last_checked_at: shouldPersist ? new Date().toISOString() : prevState.last_checked_at,
+    last_trigger: shouldPersist ? trigger : prevState.last_trigger,
+    last_pending_count: pending.length,
+    last_notes_count: allNotes.length,
+    last_pending_sig: pendingSig,
+    last_notes_sig: notesSig,
+    last_new_requests: newRequests.length,
+    last_new_notes: newNotes.length,
+    notified_request_ids: Array.from(notifiedReqSet).slice(-300),
+    notified_note_ids: Array.from(notifiedNoteSet).slice(-300),
+    last_notify_channels: channelsUsed.length > 0 ? channelsUsed : prevState.last_notify_channels,
+  };
+
+  if (shouldPersist) {
+    await env.TENT_KV.put(KV_DIGEST_KEY, JSON.stringify(nextState));
+  }
+
+  console.log(
+    JSON.stringify({
+      message: "scheduled_patrol_complete",
+      trigger,
+      persisted: shouldPersist,
+      pending_count: pending.length,
+      total_notes_count: allNotes.length,
+      new_requests: newRequests.length,
+      new_notes: newNotes.length,
+      channels: channelsUsed,
+    })
+  );
+
+  return {
+    ok: true,
+    persisted: shouldPersist,
+    pending_count: pending.length,
+    total_notes_count: allNotes.length,
+    new_requests_count: newRequests.length,
+    new_notes_count: newNotes.length,
+    notified_channels: channelsUsed,
+    digest: nextState,
+  };
+}
+
+async function handleGetDigest(request, env) {
+  const [requests, notesMap, digestState] = await Promise.all([
+    readRequests(env),
+    readNotesMap(env),
+    readDigestState(env),
+  ]);
+  const pending = requests.filter((r) => r.status === "pending");
+  const allNotes = flattenNotes(notesMap);
+  return jsonResponse(
+    request,
+    {
+      ok: true,
+      service: "tent-compare-api",
+      cron_schedule: CRON_SCHEDULE_LABEL,
+      pending_count: pending.length,
+      total_requests_count: requests.length,
+      total_notes_count: allNotes.length,
+      recent_pending: pending.slice(0, 10).map((r) => ({
+        id: r.id,
+        title: r.official_title || r.brand_hint || r.host,
+        official_url: r.official_url,
+        submitter: r.submitter,
+        tw_price_note: r.tw_price_note || "",
+        submitted_at: r.submitted_at,
+      })),
+      channels_configured: {
+        github_issue_alert: Boolean(env.GITHUB_TOKEN),
+        webhook_alert: Boolean(env.NOTIFY_WEBHOOK_URL),
+      },
+      digest: {
+        last_checked_at: digestState.last_checked_at,
+        last_trigger: digestState.last_trigger,
+        last_pending_count: digestState.last_pending_count,
+        last_notes_count: digestState.last_notes_count,
+        last_new_requests: digestState.last_new_requests,
+        last_new_notes: digestState.last_new_notes,
+        last_notify_channels: digestState.last_notify_channels,
+      },
+    },
+    200
+  );
+}
+
+async function handleManualCronRun(request, env) {
+  if (!(await isAdmin(request, env))) {
+    return jsonResponse(request, { ok: false, error: "Unauthorized" }, 401);
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {}
+  const result = await runScheduledCheck(env, { trigger: "manual", force: Boolean(body?.force) });
+  return jsonResponse(request, result, 200);
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -658,7 +966,15 @@ export default {
 
     try {
       if (request.method === "GET" && (path === "/" || path === "/api/health")) {
-        return jsonResponse(request, { ok: true, service: "tent-compare-api" }, 200);
+        return jsonResponse(request, { ok: true, service: "tent-compare-api", cron_schedule: CRON_SCHEDULE_LABEL }, 200);
+      }
+
+      if (request.method === "GET" && path === "/api/digest") {
+        return await handleGetDigest(request, env);
+      }
+
+      if (request.method === "POST" && path === "/api/cron/run") {
+        return await handleManualCronRun(request, env);
       }
 
       if (request.method === "POST" && path === "/api/verify") {
@@ -714,5 +1030,9 @@ export default {
       );
       return jsonResponse(request, { ok: false, error: "伺服器發生暫時性錯誤，請稍後再試。" }, 500);
     }
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduledCheck(env, { trigger: event?.cron || "cron", force: false }));
   },
 };

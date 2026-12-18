@@ -22,11 +22,12 @@ This repository powers the public Tent Comparison Web App (`https://stewen65-pix
 ## Standard Cloud / Scheduled Ingest Workflow
 When checking and ingesting pending tent submissions from friends:
 
-1. **Check queue**:
+1. **Check queue** (runs silently — NEVER send emails or push notifications):
    ```bash
    python3 scripts/sync.py inbox
    ```
-   If there are 0 pending requests (`status=pending`), report concisely `"目前無待收錄的新增帳篷申請，本次略過。"` and stop without modifying files.
+   - To inspect the 24/7 Cloudflare Worker Cron (`*/5 * * * *`) patrol summary & heartbeat, run `python3 scripts/sync.py digest` (or `python3 scripts/sync.py cron-run` with admin credentials).
+   - If there are 0 pending requests (`status=pending`), exit immediately with `"0 筆待收錄，本次略過。"` and stop without modifying files or committing.
 
 2. **For each pending request (`req_id`, `official_url`, `submitter`, `tw_price_note`, `pros`, `cons`)**:
    - Check `site/data/tents.json` for duplicates (if exact same model already exists, mark done and skip).
@@ -67,5 +68,8 @@ When checking and ingesting pending tent submissions from friends:
 
 ## Cloud Environment Variables / Secrets
 - **Network Secret (recommended)**: Header `X-Admin-Token` scoped to host `tent-compare-api.stewen65.workers.dev` (or env var `TENT_WORKER_ADMIN_TOKEN`).
+- **Optional Network Secret (Worker cloud deploy)**: `CLOUDFLARE_API_TOKEN` scoped to host `api.cloudflare.com`.
 - **Environment Variable**: `TENT_SPREADSHEET_ID` (your Google Sheet ID) and optionally `TENT_SHEET_TAB=規格總表`.
 - **Worker URL**: defaults to `https://tent-compare-api.stewen65.workers.dev` (override with `TENT_WORKER_URL` if ever changed).
+- **24/7 Cloudflare Worker Cron**: `worker/wrangler.jsonc` configures `*/5 * * * *` (`scheduled()` in `worker/index.js`) with smart KV write throttling (writes `digest:state` only on state change, alert delivery, or 55-minute heartbeat; ~24 KV writes/day) and exposes `GET /api/digest` & admin `POST /api/cron/run`.
+- **Silent Backup Patrol**: `.github/workflows/check-inbox.yml` runs daily at 09:17 Asia/Taipei (`17 1 * * *`) and writes `/api/digest` to the GitHub Actions Job Summary only (never opens Issues, emails, or push alerts).
