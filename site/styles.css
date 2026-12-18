@@ -1660,3 +1660,214 @@ a:hover {
   .official-preview-card { grid-template-columns: 1fr; }
   .official-preview-thumb, .official-preview-placeholder { width: 100%; height: 180px; }
 }
+
+/* ---------- Collapsible Online Pros/Cons Notes ---------- */
+.notes-accordion {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-tint);
+  overflow: hidden;
+}
+
+.notes-accordion > summary {
+  list-style: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  user-select: none;
+  transition: background 0.14s;
+}
+
+.notes-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.notes-accordion > summary:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.notes-accordion .acc-chevron {
+  transition: transform 0.2s ease;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.notes-accordion[open] > summary {
+  border-bottom: 1px solid var(--border);
+  background: #f3efe6;
+  color: var(--pine);
+}
+
+.notes-accordion[open] .acc-chevron {
+  transform: rotate(180deg);
+}
+
+.notes-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notes-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.notes-cols.two-col {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.notes-lane {
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+.notes-lane.pros {
+  background: var(--ok-bg);
+  border: 1px solid #c5e3cf;
+}
+
+.notes-lane.cons {
+  background: var(--danger-bg);
+  border: 1px solid #eccaca;
+}
+
+.notes-lane-title {
+  font-weight: 700;
+  font-size: 0.76rem;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notes-lane.pros .notes-lane-title { color: var(--ok); }
+.notes-lane.cons .notes-lane-title { color: var(--danger); }
+
+.notes-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.note-entry {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.note-author-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink-secondary);
+  margin-right: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.note-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 0 3px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.note-del-btn:hover {
+  color: var(--danger);
+}
+
+.note-form {
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.note-form-top {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.note-type-seg {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.note-type-seg button {
+  border: none;
+  background: transparent;
+  padding: 4px 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+
+.note-type-seg button.active-pro {
+  background: var(--ok);
+  color: #fff;
+}
+
+.note-type-seg button.active-con {
+  background: var(--danger);
+  color: #fff;
+}
+
+.note-input-sm {
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: #fff;
+  font-size: 0.79rem;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.note-input-sm:focus {
+  outline: none;
+  border-color: var(--pine);
+}
+
+.note-form-row {
+  display: flex;
+  gap: 6px;
+}
+
+.note-form-hint {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}

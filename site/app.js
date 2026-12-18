@@ -2,6 +2,10 @@
   "use strict";
 
   const STORAGE_COMPARE = "tent_compare_selected_v2";
+  const STORAGE_USER_NOTES = "tent_user_notes_v1";
+  const STORAGE_NICKNAME = "tent_user_nickname_v1";
+  // Ready for Cloudflare Worker drop-in later (when set, notes sync live across all visitors)
+  const NOTES_API_BASE = "";
 
   const state = {
     meta: {},
@@ -18,6 +22,10 @@
     },
     sortBy: "newest",
     cardMediaMode: {}, // id -> 'photo' | 'dim'
+    openNotesCards: {}, // tentId -> boolean (keeps accordion open across re-renders)
+    noteDraftType: {}, // tentId -> 'pro' | 'con'
+    userNotes: {}, // tentId -> [{ id, type: 'pro'|'con', author, text, created_at, synced }]
+    nickname: "",
     compareIds: [],
     compareActivated: false, // only true after user visits compare tab or clicks "+ 加入比較"
     dockDismissed: false,
@@ -95,6 +103,174 @@
     try {
       localStorage.setItem(STORAGE_COMPARE, JSON.stringify(state.compareIds));
     } catch (_) {}
+  }
+
+  // ---------- Collapsible Online Pros/Cons Notes Service ----------
+  function loadLocalNotes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_USER_NOTES) || "{}");
+      if (raw && typeof raw === "object") state.userNotes = raw;
+      state.nickname = localStorage.getItem(STORAGE_NICKNAME) || "";
+    } catch (_) {}
+  }
+
+  function saveLocalNotes() {
+    try {
+      localStorage.setItem(STORAGE_USER_NOTES, JSON.stringify(state.userNotes));
+      if (state.nickname) localStorage.setItem(STORAGE_NICKNAME, state.nickname);
+    } catch (_) {}
+  }
+
+  function parseBaseNotes(text, author) {
+    if (!text || !text.trim()) return [];
+    return text
+      .split(/\n+/)
+      .map((line) => line.replace(/^\d+\.\s*/, "").trim())
+      .filter(Boolean)
+      .map((line) => ({ author: author || "Stewen", text: line, isBase: true }));
+  }
+
+  function getCombinedNotes(t) {
+    const baseAuthor = t.recommended_by || "Stewen";
+    const basePros = parseBaseNotes(t.user_pros, baseAuthor);
+    const baseCons = parseBaseNotes(t.user_cons, baseAuthor);
+    const extras = state.userNotes[t.id] || [];
+    const extraPros = extras.filter((n) => n.type === "pro");
+    const extraCons = extras.filter((n) => n.type === "con");
+    return {
+      pros: [...basePros, ...extraPros],
+      cons: [...baseCons, ...extraCons],
+      extraCount: extras.length,
+    };
+  }
+
+  function formatNotesPlain(items) {
+    if (!items.length) return "（尚無筆記）";
+    return items.map((n, i) => `${i + 1}. [${n.author}] ${n.text}`).join("\n");
+  }
+
+  function renderNotesAccordion(t, { twoCol = false, defaultOpen = false, scope = "card" } = {}) {
+    const { pros, cons } = getCombinedNotes(t);
+    const isOpen = scope === "detail" ? defaultOpen : !!state.openNotesCards[t.id];
+    const draftType = state.noteDraftType[t.id] || "pro";
+    const summaryCounts = `優點 ${pros.length}・缺點 ${cons.length}`;
+
+    const renderList = (items, emptyTxt) => {
+      if (!items.length) return `<li style="color:var(--ink-muted);font-size:0.76rem;">${emptyTxt}</li>`;
+      return items
+        .map(
+          (it) => `
+          <li class="note-entry">
+            <span><span class="note-author-tag">${esc(it.author)}</span>${esc(it.text)}</span>
+            ${!it.isBase ? `<button type="button" class="note-del-btn" data-del-note="${esc(t.id)}:${esc(it.id)}" title="刪除此筆記">×</button>` : ""}
+          </li>`
+        )
+        .join("");
+    };
+
+    return `
+      <details class="notes-accordion" data-notes-acc="${esc(t.id)}" data-notes-scope="${scope}" ${isOpen ? "open" : ""}>
+        <summary>
+          <span>📝 優缺點筆記 <span style="font-weight:400;color:var(--ink-muted);">（${summaryCounts}）</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span style="font-size:0.72rem;color:var(--pine);font-weight:600;">＋ 線上填寫</span>
+            <span class="acc-chevron">▼</span>
+          </span>
+        </summary>
+        <div class="notes-body">
+          <div class="notes-cols ${twoCol ? "two-col" : ""}">
+            <div class="notes-lane pros">
+              <div class="notes-lane-title"><span>👍 優點（${pros.length}）</span></div>
+              <ul class="notes-items">${renderList(pros, "尚無優點筆記，歡迎補充")}</ul>
+            </div>
+            <div class="notes-lane cons">
+              <div class="notes-lane-title"><span>👎 缺點（${cons.length}）</span></div>
+              <ul class="notes-items">${renderList(cons, "尚無缺點筆記，歡迎補充")}</ul>
+            </div>
+          </div>
+
+          <form class="note-form" data-note-form="${esc(t.id)}" data-note-scope="${scope}">
+            <div class="note-form-top">
+              <div class="note-type-seg">
+                <button type="button" class="${draftType === "pro" ? "active-pro" : ""}" data-note-type="${esc(t.id)}:pro">👍 優點</button>
+                <button type="button" class="${draftType === "con" ? "active-con" : ""}" data-note-type="${esc(t.id)}:con">👎 缺點</button>
+              </div>
+              <input
+                type="text"
+                name="author"
+                class="note-input-sm"
+                style="width:118px;"
+                placeholder="你的暱稱 *"
+                maxlength="24"
+                value="${esc(state.nickname)}"
+                required
+              />
+            </div>
+            <div class="note-form-row">
+              <input
+                type="text"
+                name="text"
+                class="note-input-sm"
+                style="flex:1;"
+                placeholder="${draftType === "pro" ? "補充這頂帳篷的優點..." : "補充這頂帳篷的缺點或注意事項..."}"
+                maxlength="200"
+                required
+              />
+              <button type="submit" class="btn btn-sm btn-primary">送出</button>
+            </div>
+            <div class="note-form-hint">
+              <span>${NOTES_API_BASE ? "已連線雲端，送出後所有人同步可見" : "目前暫存於你的瀏覽器（待雲端後端啟用後將自動多人同步）"}</span>
+            </div>
+          </form>
+        </div>
+      </details>`;
+  }
+
+  async function addNoteForTent(tentId, type, author, text, scope) {
+    const cleanAuthor = author.trim();
+    const cleanText = text.trim();
+    if (!cleanAuthor || !cleanText) return;
+    state.nickname = cleanAuthor;
+    const item = {
+      id: `n_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      type,
+      author: cleanAuthor,
+      text: cleanText,
+      created_at: new Date().toISOString(),
+      synced: false,
+    };
+    if (!state.userNotes[tentId]) state.userNotes[tentId] = [];
+    state.userNotes[tentId].push(item);
+    state.openNotesCards[tentId] = true;
+    saveLocalNotes();
+
+    if (NOTES_API_BASE) {
+      try {
+        await fetch(`${NOTES_API_BASE}/api/notes/${encodeURIComponent(tentId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item),
+        });
+        item.synced = true;
+        saveLocalNotes();
+      } catch (_) {}
+    }
+
+    renderCatalog();
+    if (state.activeView === "compare") renderCompare();
+    if (scope === "detail" && state.detailId === tentId) {
+      openDetail(tentId);
+    }
+  }
+
+  function deleteUserNote(tentId, noteId) {
+    const arr = state.userNotes[tentId];
+    if (!arr) return;
+    state.userNotes[tentId] = arr.filter((n) => n.id !== noteId);
+    saveLocalNotes();
+    renderCatalog();
+    if (state.activeView === "compare") renderCompare();
+    if (state.detailId === tentId) openDetail(tentId);
   }
 
   // ---------- Lightbox ----------
@@ -273,7 +449,6 @@
         const isNewest = t.order === maxOrder && maxOrder > 0;
         const dimCount = (t.images?.dim_diagrams || []).length;
         const discCount = (t.discrepancies || []).length;
-        const noteText = t.user_pros || t.notes || "";
 
         return `
           <article class="tent-card ${isComp ? "is-compared" : ""}">
@@ -327,7 +502,7 @@
                 </div>
               </div>
 
-              ${noteText ? `<div class="card-note-preview">${esc(noteText.replace(/\n/g, " · "))}</div>` : ""}
+              ${renderNotesAccordion(t, { twoCol: false, scope: "card" })}
 
               <div class="card-footer">
                 <button class="btn btn-sm" type="button" data-open-detail="${esc(t.id)}">完整規格與尺寸圖</button>
@@ -499,8 +674,8 @@
       {
         title: "四、個人心得與原廠查證",
         rows: [
-          { label: "我的優點筆記", value: (t) => t.user_pros || "（原表未填）" },
-          { label: "我的缺點筆記", value: (t) => t.user_cons || "（原表未填）" },
+          { label: "優點筆記", value: (t) => formatNotesPlain(getCombinedNotes(t).pros) },
+          { label: "缺點筆記", value: (t) => formatNotesPlain(getCombinedNotes(t).cons) },
           {
             label: "原廠查證修正項目",
             render: (t) =>
@@ -783,16 +958,7 @@
         </div>
       </div>
 
-      <div class="pros-cons-grid">
-        <div class="pros-box">
-          <h4>👍 我的優點筆記</h4>
-          <p>${esc(t.user_pros || "（原表未填）")}</p>
-        </div>
-        <div class="cons-box">
-          <h4>👎 我的缺點筆記</h4>
-          <p>${esc(t.user_cons || "（原表未填）")}</p>
-        </div>
-      </div>
+      ${renderNotesAccordion(t, { twoCol: true, defaultOpen: true, scope: "detail" })}
 
       ${
         t.features?.length
@@ -1035,6 +1201,50 @@
         openLightbox(getAllImagesForTent(t), state.detailImgIdx);
         return;
       }
+
+      const typeBtn = e.target.closest("[data-note-type]");
+      if (typeBtn) {
+        const [tid, ntype] = typeBtn.dataset.noteType.split(":");
+        state.noteDraftType[tid] = ntype;
+        const form = typeBtn.closest("form");
+        if (form) {
+          form.querySelectorAll("[data-note-type]").forEach((b) => {
+            const bt = b.dataset.noteType.split(":")[1];
+            b.className = bt === ntype ? (ntype === "pro" ? "active-pro" : "active-con") : "";
+          });
+          const txtIn = form.querySelector('input[name="text"]');
+          if (txtIn) txtIn.placeholder = ntype === "pro" ? "補充這頂帳篷的優點..." : "補充這頂帳篷的缺點或注意事項...";
+        }
+        return;
+      }
+
+      const delNoteBtn = e.target.closest("[data-del-note]");
+      if (delNoteBtn) {
+        const [tid, nid] = delNoteBtn.dataset.delNote.split(":");
+        deleteUserNote(tid, nid);
+        return;
+      }
+    });
+
+    // Track collapsible accordion open/close state on cards
+    document.addEventListener("toggle", (e) => {
+      const det = e.target;
+      if (det && det.matches && det.matches("details[data-notes-acc]") && det.dataset.notesScope === "card") {
+        state.openNotesCards[det.dataset.notesAcc] = det.open;
+      }
+    }, true);
+
+    // Handle inline pros/cons note submission
+    document.addEventListener("submit", (e) => {
+      const form = e.target.closest("form[data-note-form]");
+      if (!form) return;
+      e.preventDefault();
+      const tid = form.dataset.noteForm;
+      const scope = form.dataset.noteScope || "card";
+      const type = state.noteDraftType[tid] || "pro";
+      const author = form.querySelector('input[name="author"]')?.value || "";
+      const text = form.querySelector('input[name="text"]')?.value || "";
+      addNoteForTent(tid, type, author, text, scope);
     });
 
     // Compare slot change
@@ -1153,6 +1363,7 @@
 
     state.meta = data.meta || {};
     state.tents = data.tents;
+    loadLocalNotes();
 
     // Restore user's previously saved comparison list, but keep dock hidden on initial entry
     let saved = null;
