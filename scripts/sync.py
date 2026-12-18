@@ -23,6 +23,37 @@ DATA_JS = os.path.join(ROOT, "site", "data", "tents.js")
 IMG_DIR = os.path.join(ROOT, "site", "images")
 
 CONFIG_PATH = os.path.join(ROOT, ".sheet-config.json")
+WORKER_CONFIG_PATH = os.path.join(ROOT, ".worker-config.json")
+
+
+def load_worker_config():
+    url = os.environ.get("TENT_WORKER_URL", "").rstrip("/")
+    token = os.environ.get("TENT_WORKER_ADMIN_TOKEN", "")
+    if os.path.exists(WORKER_CONFIG_PATH):
+        with open(WORKER_CONFIG_PATH, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+            url = cfg.get("worker_url", url).rstrip("/")
+            token = cfg.get("admin_token", token)
+    if not url:
+        raise RuntimeError("Missing worker_url in .worker-config.json or TENT_WORKER_URL env var")
+    return url, token
+
+
+def worker_api(method, path, body=None, admin=False):
+    base, token = load_worker_config()
+    headers = {"User-Agent": "tent-compare-sync/1.0"}
+    if admin:
+        if not token:
+            raise RuntimeError("Missing admin_token in .worker-config.json")
+        headers["X-Admin-Token"] = token
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(f"{base}{path}", data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        raw = resp.read().decode("utf-8")
+        return json.loads(raw) if raw else {}
 
 
 def load_sheet_config():
@@ -549,40 +580,78 @@ def pull_from_sheet(download_images=True):
     print(f"Pulled {len(tents)} tents from Google Sheet '{SHEET_TAB}' -> updated site/data/tents.json & tents.js!")
 
 
-def list_inbox_requests():
-    url = "https://api.github.com/repos/stewen65-pixel/Tent-compare/issues?labels=tent-request&state=open&per_page=30"
-    req = urllib.request.Request(url, headers={"User-Agent": "tent-compare-sync", "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        issues = json.loads(resp.read().decode("utf-8"))
-    if not issues:
-        print("目前沒有待收錄的新增帳篷申請（open tent-request issues = 0）。")
+def list_inbox_requests(status="pending"):
+    data = worker_api("GET", f"/api/requests?status={status}")
+    items = data.get("requests") or []
+    if not items:
+        print(f"目前沒有 status={status} 的新增帳篷申請。")
         return
-    print(f"找到 {len(issues)} 筆待收錄帳篷申請：")
-    for it in issues:
-        body = it.get("body") or ""
-        m = re.search(r"<!-- TENT_REQUEST_JSON\s*(\{.*?\})\s*-->", body, re.S)
-        parsed = json.loads(m.group(1)) if m else {}
-        off_url = parsed.get("official_url")
-        if not off_url:
-            um = re.search(r"https?://[^\s)\"'>]+", body)
-            off_url = um.group(0) if um else "(未找到網址)"
-        print(f"  #{it['number']} | {it['title']}")
-        print(f"    原廠網址: {off_url}")
-        if parsed.get("submitter"):
-            print(f"    推薦人: {parsed['submitter']} | 備註: {parsed.get('pros', '')}")
+    print(f"找到 {len(items)} 筆（status={status}）帳篷申請：")
+    for it in items:
+        title = it.get("official_title") or it.get("brand_hint") or it.get("host") or "(未抓取標題)"
+        print(f"  [{it.get('id')}] ({it.get('status')}) {title}")
+        print(f"    原廠網址: {it.get('official_url', '')}")
+        print(f"    推薦人: {it.get('submitter', '—')} | 時間: {(it.get('submitted_at') or '')[:16]}")
+        if it.get("tw_price_note") or it.get("pros") or it.get("cons"):
+            print(f"    備註: 價={it.get('tw_price_note', '')} | 優={it.get('pros', '')} | 缺={it.get('cons', '')}")
+
+
+def mark_request_status(req_id, status="done", tent_id=""):
+    payload = {"status": status}
+    if tent_id:
+        payload["tent_id"] = tent_id
+    res = worker_api("PATCH", f"/api/requests/{req_id}", body=payload, admin=True)
+    print(f"已更新申請 {req_id} -> {res.get('request', {}).get('status')}")
+
+
+def list_cloud_notes():
+    data = worker_api("GET", "/api/notes")
+    notes_map = data.get("notes") or {}
+    if not notes_map:
+        print("目前雲端尚無訪客新增的優缺點筆記。")
+        return
+    total = sum(len(v) for v in notes_map.values())
+    print(f"目前雲端共有 {total} 則訪客優缺點筆記（涵蓋 {len(notes_map)} 頂帳篷）：")
+    for tid, arr in notes_map.items():
+        print(f"  [{tid}]")
+        for n in arr:
+            tag = "優點" if n.get("type") == "pro" else "缺點"
+            print(f"    - ({n.get('id')}) [{tag}] {n.get('author')}: {n.get('text')}")
+
+
+def delete_cloud_note(tent_id, note_id):
+    worker_api("DELETE", f"/api/notes/{tent_id}/{note_id}", admin=True)
+    print(f"已刪除雲端筆記 {tent_id}/{note_id}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sync Tent Comparison Web App with Google Sheet")
-    parser.add_argument("action", choices=["pull", "push", "inbox"], help="pull: Sheet -> Web; push: Web -> Sheet; inbox: list pending GitHub requests")
+    parser = argparse.ArgumentParser(description="Sync Tent Comparison Web App with Google Sheet & Cloudflare Worker")
+    parser.add_argument(
+        "action",
+        choices=["pull", "push", "inbox", "mark-done", "notes", "delete-note"],
+        help="pull: Sheet->Web; push: Web->Sheet; inbox: list Worker requests; mark-done: mark request done; notes: list cloud notes; delete-note: admin delete note",
+    )
+    parser.add_argument("args", nargs="*", help="Optional positional args (e.g. req_id for mark-done, tent_id note_id for delete-note)")
     parser.add_argument("--no-download", action="store_true", help="Skip downloading new remote images during pull")
-    args = parser.parse_args()
-    if args.action == "push":
+    parser.add_argument("--all", action="store_true", help="Show all requests (not only pending) in inbox")
+    parser.add_argument("--tent-id", default="", help="Associated tent ID when marking a request done")
+    parsed = parser.parse_args()
+    if parsed.action == "push":
         push_to_sheet()
-    elif args.action == "inbox":
-        list_inbox_requests()
+    elif parsed.action == "inbox":
+        list_inbox_requests(status="all" if parsed.all else "pending")
+    elif parsed.action == "mark-done":
+        if not parsed.args:
+            parser.error("mark-done requires <req_id>")
+        mark_request_status(parsed.args[0], status="done", tent_id=parsed.tent_id)
+    elif parsed.action == "notes":
+        list_cloud_notes()
+    elif parsed.action == "delete-note":
+        if len(parsed.args) < 2:
+            parser.error("delete-note requires <tent_id> <note_id>")
+        delete_cloud_note(parsed.args[0], parsed.args[1])
     else:
-        pull_from_sheet(download_images=not args.no_download)
+        pull_from_sheet(download_images=not parsed.no_download)
 
 
 if __name__ == "__main__":

@@ -3,9 +3,9 @@
 
   const STORAGE_COMPARE = "tent_compare_selected_v2";
   const STORAGE_USER_NOTES = "tent_user_notes_v1";
+  const STORAGE_NOTE_TOKENS = "tent_note_delete_tokens_v1";
   const STORAGE_NICKNAME = "tent_user_nickname_v1";
-  // Ready for Cloudflare Worker drop-in later (when set, notes sync live across all visitors)
-  const NOTES_API_BASE = "";
+  const NOTES_API_BASE = "https://tent-compare-api.stewen65.workers.dev";
 
   const state = {
     meta: {},
@@ -25,6 +25,8 @@
     openNotesCards: {}, // tentId -> boolean (keeps accordion open across re-renders)
     noteDraftType: {}, // tentId -> 'pro' | 'con'
     userNotes: {}, // tentId -> [{ id, type: 'pro'|'con', author, text, created_at, synced }]
+    noteTokens: {}, // noteId -> deleteToken (allows deleting own cloud notes)
+    notesCloudStatus: "loading", // 'loading' | 'online' | 'offline'
     nickname: "",
     compareIds: [],
     compareDimIdx: {}, // id -> index in dim_diagrams
@@ -111,6 +113,8 @@
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_USER_NOTES) || "{}");
       if (raw && typeof raw === "object") state.userNotes = raw;
+      const toks = JSON.parse(localStorage.getItem(STORAGE_NOTE_TOKENS) || "{}");
+      if (toks && typeof toks === "object") state.noteTokens = toks;
       state.nickname = localStorage.getItem(STORAGE_NICKNAME) || "";
     } catch (_) {}
   }
@@ -118,8 +122,45 @@
   function saveLocalNotes() {
     try {
       localStorage.setItem(STORAGE_USER_NOTES, JSON.stringify(state.userNotes));
+      localStorage.setItem(STORAGE_NOTE_TOKENS, JSON.stringify(state.noteTokens));
       if (state.nickname) localStorage.setItem(STORAGE_NICKNAME, state.nickname);
     } catch (_) {}
+  }
+
+  async function fetchCloudNotes() {
+    if (!NOTES_API_BASE) {
+      state.notesCloudStatus = "offline";
+      return;
+    }
+    try {
+      const res = await fetch(`${NOTES_API_BASE}/api/notes?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const cloudMap = data && data.notes && typeof data.notes === "object" ? data.notes : {};
+      const merged = {};
+      const allIds = new Set([...Object.keys(cloudMap), ...Object.keys(state.userNotes)]);
+      allIds.forEach((tid) => {
+        const cloudList = Array.isArray(cloudMap[tid])
+          ? cloudMap[tid].map((n) => ({ ...n, synced: true }))
+          : [];
+        const cloudIds = new Set(cloudList.map((n) => n.id));
+        const localUnsynced = (state.userNotes[tid] || []).filter(
+          (n) => n.synced === false && !cloudIds.has(n.id)
+        );
+        const combined = [...cloudList, ...localUnsynced];
+        if (combined.length) merged[tid] = combined;
+      });
+      state.userNotes = merged;
+      state.notesCloudStatus = "online";
+      saveLocalNotes();
+      renderCatalog();
+      if (state.activeView === "compare") renderCompare();
+      if (state.detailId) openDetail(state.detailId);
+    } catch (_) {
+      state.notesCloudStatus = "offline";
+      renderCatalog();
+      if (state.detailId) openDetail(state.detailId);
+    }
   }
 
   function parseBaseNotes(text, author) {
@@ -150,6 +191,11 @@
     return items.map((n, i) => `${i + 1}. [${n.author}] ${n.text}`).join("\n");
   }
 
+  function canDeleteNote(note) {
+    if (note.isBase) return false;
+    return note.synced === false || Boolean(state.noteTokens[note.id]);
+  }
+
   function renderNotesAccordion(t, { twoCol = false, defaultOpen = false, scope = "card" } = {}) {
     const { pros, cons } = getCombinedNotes(t);
     const isOpen = scope === "detail" ? defaultOpen : !!state.openNotesCards[t.id];
@@ -163,11 +209,18 @@
           (it) => `
           <li class="note-entry">
             <span><span class="note-author-tag">${esc(it.author)}</span>${esc(it.text)}</span>
-            ${!it.isBase ? `<button type="button" class="note-del-btn" data-del-note="${esc(t.id)}:${esc(it.id)}" title="刪除此筆記">×</button>` : ""}
+            ${canDeleteNote(it) ? `<button type="button" class="note-del-btn" data-del-note="${esc(t.id)}:${esc(it.id)}" title="刪除我送出的筆記">×</button>` : ""}
           </li>`
         )
         .join("");
     };
+
+    const cloudHint =
+      state.notesCloudStatus === "online"
+        ? "✓ 已連線雲端，送出後所有人即時同步可見"
+        : state.notesCloudStatus === "loading"
+        ? "連線雲端同步筆記中..."
+        : "目前暫時離線，筆記先暫存於你的瀏覽器";
 
     return `
       <details class="notes-accordion" data-notes-acc="${esc(t.id)}" data-notes-scope="${scope}" ${isOpen ? "open" : ""}>
@@ -220,7 +273,7 @@
               <button type="submit" class="btn btn-sm btn-primary">送出</button>
             </div>
             <div class="note-form-hint">
-              <span>${NOTES_API_BASE ? "已連線雲端，送出後所有人同步可見" : "目前暫存於你的瀏覽器（待雲端後端啟用後將自動多人同步）"}</span>
+              <span>${cloudHint}</span>
             </div>
           </form>
         </div>
@@ -245,29 +298,69 @@
     state.openNotesCards[tentId] = true;
     saveLocalNotes();
 
-    if (NOTES_API_BASE) {
-      try {
-        await fetch(`${NOTES_API_BASE}/api/notes/${encodeURIComponent(tentId)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item),
-        });
-        item.synced = true;
-        saveLocalNotes();
-      } catch (_) {}
-    }
-
     renderCatalog();
     if (state.activeView === "compare") renderCompare();
     if (scope === "detail" && state.detailId === tentId) {
       openDetail(tentId);
     }
+
+    if (NOTES_API_BASE) {
+      try {
+        const res = await fetch(`${NOTES_API_BASE}/api/notes/${encodeURIComponent(tentId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, author: cleanAuthor, text: cleanText }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && data.note) {
+            item.id = data.note.id;
+            item.created_at = data.note.created_at;
+            item.synced = true;
+            if (data.deleteToken) {
+              state.noteTokens[data.note.id] = data.deleteToken;
+            }
+            state.notesCloudStatus = "online";
+            saveLocalNotes();
+            renderCatalog();
+            if (state.activeView === "compare") renderCompare();
+            if (scope === "detail" && state.detailId === tentId) {
+              openDetail(tentId);
+            }
+          }
+        }
+      } catch (_) {}
+    }
   }
 
-  function deleteUserNote(tentId, noteId) {
+  async function deleteUserNote(tentId, noteId) {
     const arr = state.userNotes[tentId];
     if (!arr) return;
+    const target = arr.find((n) => n.id === noteId);
+    if (!target) return;
+
+    const delToken = state.noteTokens[noteId];
+    if (target.synced && NOTES_API_BASE && delToken) {
+      try {
+        const res = await fetch(
+          `${NOTES_API_BASE}/api/notes/${encodeURIComponent(tentId)}/${encodeURIComponent(noteId)}`,
+          {
+            method: "DELETE",
+            headers: { "X-Note-Token": delToken },
+          }
+        );
+        if (!res.ok && res.status !== 404) {
+          alert("刪除雲端筆記失敗，請稍後再試。");
+          return;
+        }
+      } catch (_) {
+        alert("目前無法連線雲端，暫時無法刪除此筆記。");
+        return;
+      }
+    }
+
     state.userNotes[tentId] = arr.filter((n) => n.id !== noteId);
+    delete state.noteTokens[noteId];
     saveLocalNotes();
     renderCatalog();
     if (state.activeView === "compare") renderCompare();
@@ -372,10 +465,11 @@
       if (state.filters.stove && t.stove_hole_bool !== true) return false;
       if (state.filters.activeOnly && t.status_code === "discontinued") return false;
       if (q) {
+        const extraTxt = (state.userNotes[t.id] || []).map((n) => `${n.author} ${n.text}`).join(" ");
         const hay = [
           t.brand, t.brand_full, t.display_name, t.model, t.model_code,
           t.category, t.tc_label, t.material_fly, t.user_pros, t.user_cons, t.notes,
-          t.recommended_by,
+          t.recommended_by, extraTxt,
         ]
           .join(" ")
           .toLowerCase();
@@ -984,13 +1078,15 @@
     const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const lines = [headers.map(csvCell).join(",")];
     state.tents.forEach((t) => {
+      const notes = getCombinedNotes(t);
       lines.push(
         [
           t.id, t.brand, t.display_name, t.model_code, t.recommended_by || "Stewen", t.status, t.category, t.capacity,
           t.length_cm, t.width_cm, t.height_cm, t.size_setup, t.door_height,
           t.inner_tent, t.size_inner, t.size_packed, t.weight_kg, t.weight_total,
           t.tc_label, t.material_fly, t.material_inner_floor, t.waterproof, t.material_pole,
-          t.pegs, t.stove_hole, t.price_official, t.price_tw, t.user_pros, t.user_cons, t.official_url,
+          t.pegs, t.stove_hole, t.price_official, t.price_tw,
+          formatNotesPlain(notes.pros), formatNotesPlain(notes.cons), t.official_url,
         ]
           .map(csvCell)
           .join(",")
@@ -1287,6 +1383,7 @@
 
     bindEvents();
     renderAll();
+    fetchCloudNotes();
   }
 
   init();

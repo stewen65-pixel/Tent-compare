@@ -24,9 +24,8 @@
           <div>
             <h1 class="brand-title">
               新增帳篷到候選清單
-              <span class="wip-tag" style="font-size:0.74rem;padding:2px 8px;">WIP 開發中</span>
             </h1>
-            <p class="brand-sub">功能調整中，完成後將開放免登入直接送出</p>
+            <p class="brand-sub">貼上原廠產品頁網址並填寫暱稱即可直接送出，免登入、自動核對防呆</p>
           </div>
         </div>
         <div class="header-actions">
@@ -37,15 +36,6 @@
   </header>
 
   <main class="add-container">
-    <div class="audit-banner" style="margin-bottom:0;">
-      <h2>🚧 功能開發中（WIP）</h2>
-      <p>「新增帳篷」功能目前正在串接免登入後端系統中，暫時尚未開放送出。完成後就會重新上線！如需新增帳篷，請先直接傳原廠產品頁網址給 Stewen。</p>
-      <div style="margin-top:12px;">
-        <a class="btn btn-sm btn-primary" href="index.html">← 回到帳篷清單與並列比較</a>
-      </div>
-    </div>
-
-    <div class="step-card is-locked" aria-hidden="true" style="display:none;">
     <div class="add-rule-banner">
       <h2>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
@@ -111,17 +101,17 @@
       </label>
     </section>
 
-    <!-- STEP 3: Optional Notes & Submit -->
+    <!-- STEP 3: Recommender Nickname, Optional Notes & Direct Submit -->
     <section class="step-card is-locked" id="step-3">
       <div class="step-head">
         <span class="step-badge">3</span>
-        <h3>填寫推薦人暱稱、補充備註並送出</h3>
+        <h3>填寫推薦人暱稱、補充備註並直接送出</h3>
       </div>
 
       <div class="form-grid-2">
         <div>
           <label class="field-label" for="submitter-input">推薦人暱稱 <span style="color:var(--danger);">* 必填</span></label>
-          <input id="submitter-input" class="field-input" type="text" placeholder="例如：Stewen、小華" maxlength="40" required />
+          <input id="submitter-input" class="field-input" type="text" placeholder="例如：Stewen、江明" maxlength="40" required />
           <p class="field-hint">此暱稱會顯示在帳篷清單的「推薦人」欄位</p>
         </div>
         <div>
@@ -141,20 +131,22 @@
       </div>
 
       <div class="submit-actions">
-        <button id="submit-github-btn" class="btn btn-primary" type="button" disabled>
+        <button id="submit-request-btn" class="btn btn-primary" type="button" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-          送出至待收錄清單（GitHub）
+          送出新增申請（免登入）
         </button>
         <button id="copy-request-btn" class="btn" type="button" disabled>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          沒有 GitHub 帳號？一鍵複製已驗證申請卡傳給版主
+          複製已驗證申請卡文字
         </button>
       </div>
       <div id="submit-feedback" class="alert-box"></div>
       <p class="field-hint" style="margin:0;">
-        送出後將由版主依該原廠官網頁面查證完整規格與二／三視尺寸圖，收錄後會自動出現在首頁<strong>最上方（最新加入優先）</strong>。
+        送出後即刻進入下方「待收錄清單」，無須登入任何帳號；收錄後會出現在首頁<strong>最上方（最新加入優先）</strong>並標示你的推薦人暱稱。
       </p>
     </section>
+
+    <div id="submit-result-banner" class="alert-box"></div>
 
     <!-- Live Pending / Recent Requests Feed -->
     <section class="step-card">
@@ -169,7 +161,6 @@
         <p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">讀取中...</p>
       </div>
     </section>
-    </div>
   </main>
 
   <script src="data/tents.js"></script>

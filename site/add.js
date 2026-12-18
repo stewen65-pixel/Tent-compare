@@ -1,9 +1,8 @@
 (() => {
   "use strict";
 
-  const REPO_OWNER = "stewen65-pixel";
-  const REPO_NAME = "Tent-compare";
-  const ISSUE_LABEL = "tent-request";
+  const API_BASE = "https://tent-compare-api.stewen65.workers.dev";
+  const STORAGE_NICKNAME = "tent_user_nickname_v1";
 
   // Recognized official tent brand & official regional store domains
   const OFFICIAL_BRANDS = [
@@ -14,6 +13,8 @@
     { name: "SABBATICAL / A&F 直營", domain: "aandfstore.com", url: "https://aandfstore.com/" },
     { name: "SABBATICAL 品牌官網", domain: "sabbatical.jp", url: "https://sabbatical.jp/" },
     { name: "RATEL WORKS", domain: "ratelworks.jp", url: "https://ratelworks.jp/" },
+    { name: "TiiTENT（台灣直營）", domain: "truvii.com.tw", url: "https://www.truvii.com.tw/" },
+    { name: "TiiTENT（官網）", domain: "tiitent.com", url: "https://tiitent.com/" },
     { name: "tent-Mark DESIGNS", domain: "tent-mark.com", url: "https://www.tent-mark.com/" },
     { name: "VISIONPEAKS (台灣)", domain: "visionpeaks.com.tw", url: "https://www.visionpeaks.com.tw/" },
     { name: "Alpen / VISIONPEAKS (日本)", domain: "store.alpen-group.jp", url: "https://store.alpen-group.jp/" },
@@ -63,7 +64,7 @@
     { match: "ruten.com.tw", reason: "露天拍賣不是原廠官網，請改貼品牌原廠商品頁。" },
     { match: "yahoo.com", reason: "Yahoo 購物／拍賣不是原廠官網，請改貼品牌原廠商品頁。" },
     { match: "rakuten.co.jp", reason: "樂天市場為綜合電商，請改貼品牌原廠官網商品頁。" },
-    { match: "rakuten.com.tw", reason: "樂天市場為綜合電商，請改貼品牌原廠商品頁。" },
+    { match: "rakuten.com.tw", reason: "樂天市場為綜合電商，請改貼品牌原廠官網商品頁。" },
     { match: "amazon.", reason: "Amazon 賣場常混列不同尺寸／版本，請改貼品牌原廠官網產品頁（若該品牌官網完全封鎖，請聯絡版主手動收錄）。" },
     { match: "mobile01.com", reason: "論壇文章不是原廠商品頁，請改貼原廠官網。" },
     { match: "ptt.cc", reason: "論壇文章不是原廠商品頁，請改貼原廠官網。" },
@@ -82,7 +83,8 @@
 
   const state = {
     tents: [],
-    verified: null, // { cleanUrl, canonicalUrl, host, brandMatch, title, description, image, previewOk, duplicateTent }
+    verified: null,
+    submitting: false,
   };
 
   function esc(str) {
@@ -117,11 +119,14 @@
     if (!["http:", "https:"].includes(u.protocol)) {
       throw new Error("網址必須以 https:// 或 http:// 開頭。");
     }
-    // Strip common tracking query params while preserving meaningful product ID params
     const tracking = ["srsltid", "fbclid", "gclid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "ref", "spm"];
     tracking.forEach((k) => u.searchParams.delete(k));
     if (u.protocol === "http:") u.protocol = "https:";
     return u;
+  }
+
+  function matchBrand(host) {
+    return OFFICIAL_BRANDS.find((b) => host === b.domain || host.endsWith("." + b.domain)) || null;
   }
 
   function validateOfficialUrl(raw) {
@@ -131,20 +136,18 @@
     let u;
     try {
       u = cleanUrl(raw);
-    } catch (e) {
+    } catch {
       return { ok: false, error: "網址格式不正確，請複製瀏覽器網址列的完整 https:// 網址。" };
     }
 
     const host = u.hostname.toLowerCase().replace(/^www\./, "");
 
-    // Check blocked non-official domains
     for (const b of BLOCKED_DOMAINS) {
       if (host === b.match || host.endsWith("." + b.match) || (b.match.endsWith(".") && host.includes(b.match))) {
         return { ok: false, error: `<strong>無法接受此網域（${esc(host)}）</strong>：${esc(b.reason)}` };
       }
     }
 
-    // Reject bare homepage URLs (must point to a specific product page)
     const pathClean = u.pathname.replace(/\/+$/, "");
     const barePaths = ["", "/tw", "/jp", "/ja", "/en", "/index.html", "/home", "/products", "/product", "/shop", "/collections"];
     if (barePaths.includes(pathClean.toLowerCase()) && !u.search) {
@@ -154,8 +157,7 @@
       };
     }
 
-    // Check recognized official brand domains
-    const brandMatch = OFFICIAL_BRANDS.find((b) => host === b.domain || host.endsWith("." + b.domain));
+    const brandMatch = matchBrand(host);
 
     let extraHint = "";
     if (host === "sabbatical.jp" || host.endsWith(".sabbatical.jp")) {
@@ -195,7 +197,7 @@
     $("#confirm-official-cb").checked = false;
     $("#confirm-official-cb").disabled = true;
     $("#confirm-label").classList.remove("checked");
-    $("#submit-github-btn").disabled = true;
+    $("#submit-request-btn").disabled = true;
     $("#copy-request-btn").disabled = true;
     setLocked("step-2", true);
     setLocked("step-3", true);
@@ -203,8 +205,59 @@
     clearAlert($("#submit-feedback"));
   }
 
+  async function fetchPreviewFromWorker(cleanUrlStr) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(`${API_BASE}/api/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: cleanUrlStr }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return { rejected: true, error: data?.error || `驗證失敗（HTTP ${res.status}）` };
+      }
+      return { rejected: false, data };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchPreviewFromMicrolink(cleanUrlStr) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(cleanUrlStr)}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (json.status === "success" && json.data && json.data.title) {
+        const title = String(json.data.title).trim();
+        const isBotWall = /just a moment|attention required|access denied|403 forbidden|404 not found|page not found/i.test(title);
+        if (!isBotWall) {
+          return {
+            title,
+            description: json.data.description || "",
+            image: json.data.image?.url || json.data.logo?.url || "",
+            canonicalUrl: json.data.url || cleanUrlStr,
+            previewOk: true,
+          };
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function handleVerify() {
     resetAfterStep1();
+    clearAlert($("#submit-result-banner"));
     const raw = $("#official-url-input").value;
     const check = validateOfficialUrl(raw);
     const alertEl = $("#url-alert");
@@ -214,7 +267,6 @@
       return;
     }
 
-    // Write back cleaned URL
     $("#official-url-input").value = check.cleanUrl;
     if (check.extraHint) {
       showAlert(alertEl, "warn", check.extraHint);
@@ -227,43 +279,54 @@
     btn.disabled = true;
     btn.textContent = "讀取原廠頁面中...";
 
-    let meta = { title: "", description: "", image: "", canonicalUrl: check.cleanUrl, previewOk: false };
+    let meta = {
+      title: "",
+      description: "",
+      image: "",
+      canonicalUrl: check.cleanUrl,
+      host: check.host,
+      previewOk: false,
+    };
+
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
-      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(check.cleanUrl)}`, {
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (res.ok) {
-        const json = await res.json();
-        if (json.status === "success" && json.data && json.data.title) {
-          const title = String(json.data.title).trim();
-          const isBotWall = /just a moment|attention required|access denied|403 forbidden|404 not found|page not found/i.test(title);
-          if (!isBotWall) {
-            meta = {
-              title,
-              description: json.data.description || "",
-              image: json.data.image?.url || json.data.logo?.url || "",
-              canonicalUrl: json.data.url || check.cleanUrl,
-              previewOk: true,
-            };
-          }
+      const wRes = await fetchPreviewFromWorker(check.cleanUrl);
+      if (wRes.rejected) {
+        showAlert(alertEl, "error", esc(wRes.error));
+        return;
+      }
+      if (wRes.data && wRes.data.ok) {
+        meta = {
+          title: wRes.data.title || "",
+          description: wRes.data.description || "",
+          image: wRes.data.image || "",
+          canonicalUrl: wRes.data.canonicalUrl || check.cleanUrl,
+          host: wRes.data.host || check.host,
+          previewOk: !!wRes.data.previewOk,
+        };
+      }
+      if (!meta.previewOk) {
+        const fb = await fetchPreviewFromMicrolink(check.cleanUrl);
+        if (fb && fb.previewOk) {
+          meta = { ...meta, ...fb };
         }
       }
-    } catch (_) {
-      // Graceful fallback when brand site blocks automated preview
+    } catch {
+      const fb = await fetchPreviewFromMicrolink(check.cleanUrl);
+      if (fb && fb.previewOk) {
+        meta = { ...meta, ...fb };
+      }
     } finally {
       btn.disabled = false;
       btn.textContent = origText;
     }
 
     const dup = findDuplicate(meta.canonicalUrl, meta.title);
+    const finalBrand = matchBrand(meta.host) || check.brandMatch;
     state.verified = {
       cleanUrl: check.cleanUrl,
       canonicalUrl: meta.canonicalUrl,
-      host: check.host,
-      brandMatch: check.brandMatch,
+      host: meta.host,
+      brandMatch: finalBrand,
       title: meta.title,
       description: meta.description,
       image: meta.image,
@@ -291,7 +354,7 @@
     const titleHtml = v.previewOk
       ? `<div style="font-size:1.05rem;font-weight:700;color:var(--ink);margin-top:6px;">${esc(v.title)}</div>`
       : `<div style="font-size:0.92rem;font-weight:600;color:var(--amber);margin-top:6px;">原廠網站開啟防爬蟲保護，無法自動抓取標題</div>
-         <div style="font-size:0.82rem;color:var(--ink-secondary);margin-top:4px;">請點下方連結親自開一次確認這是正確的單一商品頁；版主收錄時會直接依你提供的這個原廠網址查證。</div>`;
+         <div style="font-size:0.82rem;color:var(--ink-secondary);margin-top:4px;">請點下方連結親自開一次確認這是正確的單一商品頁；收錄時會直接依你提供的這個原廠網址查證。</div>`;
 
     $("#preview-wrap").innerHTML = `
       <div class="official-preview-card">
@@ -334,95 +397,174 @@
     return nick;
   }
 
-  function buildRequestPayload() {
+  function buildRequestData() {
     const v = state.verified;
     const submitter = $("#submitter-input").value.trim();
-    const twPrice = $("#tw-price-input").value.trim() || "未提供";
-    const pros = $("#pros-input").value.trim() || "未填寫";
-    const cons = $("#cons-input").value.trim() || "未填寫";
-    const detectedTitle = v.previewOk ? v.title : `（防爬蟲保護，待人工開啟確認：${v.host}）`;
+    const twPrice = $("#tw-price-input").value.trim();
+    const pros = $("#pros-input").value.trim();
+    const cons = $("#cons-input").value.trim();
+    const detectedTitle = v.previewOk ? v.title : `（防爬蟲保護，待人工確認：${v.host}）`;
     const brandName = v.brandMatch ? v.brandMatch.name : v.host;
 
-    const issueTitle = `[新增帳篷] ${v.previewOk ? v.title.slice(0, 72) : v.canonicalUrl.slice(0, 72)}`;
-    const body = [
-      "### 原廠官網判定依據（唯一基準）",
-      `- **原廠產品頁網址**：${v.canonicalUrl}`,
-      `- **原廠頁面標題**：${detectedTitle}`,
-      `- **辨識品牌／網域**：${brandName}（\`${v.host}\`）`,
-      `- **提交者確認**：已親自核對原廠頁面，確認型號與版本無誤`,
-      "",
-      "### 使用者補充備註（僅供參考，最終規格以原廠頁面為準）",
-      `- **推薦人**：${submitter}`,
-      `- **台灣參考價**：${twPrice}`,
-      `- **優點／想比較原因**：`,
+    const apiPayload = {
+      official_url: v.canonicalUrl,
+      official_title: v.title || "",
+      official_image: v.image || "",
+      host: v.host,
+      brand_hint: brandName,
+      submitter,
+      confirmed: true,
+      tw_price_note: twPrice,
       pros,
-      `- **擔心缺點／想確認事項**：`,
       cons,
-      "",
-      "<!-- TENT_REQUEST_JSON",
-      JSON.stringify(
-        {
-          official_url: v.canonicalUrl,
-          official_title: v.title || null,
-          host: v.host,
-          brand_hint: brandName,
-          submitter,
-          tw_price_note: twPrice,
-          pros,
-          cons,
-          submitted_at: new Date().toISOString(),
-        },
-        null,
-        2
-      ),
-      "-->",
-    ].join("\n");
+    };
 
     const plainText = [
       "【新增帳篷申請（已通過原廠官網驗證）】",
       `• 原廠產品頁：${v.canonicalUrl}`,
       `• 原廠頁面標題：${detectedTitle}`,
       `• 推薦人：${submitter}`,
-      twPrice !== "未提供" ? `• 台灣參考價：${twPrice}` : null,
-      pros !== "未填寫" ? `• 優點／原因：${pros}` : null,
-      cons !== "未填寫" ? `• 缺點／疑問：${cons}` : null,
+      twPrice ? `• 台灣參考價：${twPrice}` : null,
+      pros ? `• 優點／原因：${pros}` : null,
+      cons ? `• 缺點／疑問：${cons}` : null,
     ]
       .filter(Boolean)
       .join("\n");
 
-    return { issueTitle, body, plainText };
+    return { apiPayload, plainText };
+  }
+
+  async function handleSubmitRequest() {
+    if (state.submitting || !state.verified || !$("#confirm-official-cb").checked) return;
+    const nick = requireNickname();
+    if (!nick) return;
+
+    clearAlert($("#submit-feedback"));
+    clearAlert($("#submit-result-banner"));
+
+    const { apiPayload } = buildRequestData();
+    const btn = $("#submit-request-btn");
+    const origHtml = btn.innerHTML;
+    state.submitting = true;
+    btn.disabled = true;
+    btn.textContent = "送出申請中...";
+
+    try {
+      const res = await fetch(`${API_BASE}/api/requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(apiPayload),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 409) {
+        showAlert($("#submit-feedback"), "warn", `<strong>${esc(data.error || "這頂帳篷已在待收錄清單中！")}</strong>`);
+        return;
+      }
+      if (!res.ok || !data.ok) {
+        showAlert($("#submit-feedback"), "error", esc(data.error || `送出失敗（HTTP ${res.status}），請稍後再試。`));
+        return;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_NICKNAME, nick);
+      } catch (_) {}
+
+      const submittedTitle = apiPayload.official_title || apiPayload.official_url;
+      $("#official-url-input").value = "";
+      $("#tw-price-input").value = "";
+      $("#pros-input").value = "";
+      $("#cons-input").value = "";
+      $("#preview-wrap").innerHTML = `<p style="margin:0;font-size:0.86rem;color:var(--ink-muted);">完成步驟 1 驗證後，這裡會顯示原廠官網的頁面標題、縮圖與網域驗證結果。</p>`;
+      clearAlert($("#url-alert"));
+      resetAfterStep1();
+
+      showAlert(
+        $("#submit-result-banner"),
+        "ok",
+        `<strong>✓ 已成功送出新增申請！</strong><br/>
+         已將 <strong>${esc(submittedTitle)}</strong>（推薦人：<strong>${esc(nick)}</strong>）加入待收錄清單。版主依原廠頁面查證規格與尺寸圖後，就會自動上線到首頁最上方！`
+      );
+      $("#submit-result-banner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      await loadPendingRequests();
+    } catch {
+      showAlert(
+        $("#submit-feedback"),
+        "error",
+        "暫時無法連線至雲端伺服器，請檢查網路後重試，或先使用右側「複製已驗證申請卡文字」。"
+      );
+    } finally {
+      state.submitting = false;
+      btn.innerHTML = origHtml;
+      btn.disabled = !(state.verified && $("#confirm-official-cb").checked);
+    }
   }
 
   async function loadPendingRequests() {
     const wrap = $("#pending-requests");
     wrap.innerHTML = `<p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">讀取待收錄清單中...</p>`;
     try {
-      const res = await fetch(
-        `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?labels=${ISSUE_LABEL}&state=all&per_page=15`
-      );
+      const res = await fetch(`${API_BASE}/api/requests?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const issues = await res.json();
-      if (!Array.isArray(issues) || issues.length === 0) {
+      const data = await res.json();
+      const items = Array.isArray(data.requests) ? data.requests : [];
+      if (!items.length) {
         wrap.innerHTML = `<p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">目前尚無待收錄的新增申請，歡迎貼上原廠官網產品頁提交第一筆！</p>`;
         return;
       }
-      wrap.innerHTML = issues
+      wrap.innerHTML = items
         .map((it) => {
-          const isOpen = it.state === "open";
-          const urlMatch = (it.body || "").match(/原廠產品頁網址[：:\s*]+(https?:\/\/[^\s)]+)/);
-          const offUrl = urlMatch ? urlMatch[1] : "";
-          const dateStr = (it.created_at || "").slice(0, 10);
+          const badgeCls =
+            it.status === "done"
+              ? "badge-active"
+              : it.status === "rejected"
+              ? "badge-neutral"
+              : "badge-warn";
+          const badgeTxt =
+            it.status === "done"
+              ? "✓ 已收錄上線"
+              : it.status === "rejected"
+              ? "已略過"
+              : "⏳ 待查證收錄";
+          const dateStr = (it.submitted_at || "").slice(0, 10);
+          const title = it.official_title || `${it.brand_hint || it.host || "原廠頁面"}`;
+          const noteLine = [
+            it.tw_price_note ? `參考價：${it.tw_price_note}` : "",
+            it.pros ? `優點：${it.pros}` : "",
+            it.cons ? `疑問：${it.cons}` : "",
+          ]
+            .filter(Boolean)
+            .join("｜");
           return `
             <div class="request-item">
+              ${
+                it.official_image
+                  ? `<img src="${esc(it.official_image)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid var(--border);" onerror="this.style.display='none'" />`
+                  : ""
+              }
               <div style="min-width:0;flex:1;">
                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
-                  <span class="badge ${isOpen ? "badge-warn" : "badge-active"}">${isOpen ? "⏳ 待查證收錄" : "✓ 已收錄上線"}</span>
-                  <span style="font-size:0.76rem;color:var(--ink-muted);">#${it.number} · ${esc(dateStr)}</span>
+                  <span class="badge ${badgeCls}">${badgeTxt}</span>
+                  <span class="badge badge-recommender">推薦人：${esc(it.submitter || "匿名")}</span>
+                  <span style="font-size:0.76rem;color:var(--ink-muted);">${esc(dateStr)}</span>
                 </div>
-                <div style="font-weight:700;font-size:0.92rem;">${esc(it.title.replace(/^\[新增帳篷\]\s*/, ""))}</div>
-                ${offUrl ? `<div style="font-size:0.8rem;margin-top:3px;word-break:break-all;"><a href="${esc(offUrl)}" target="_blank" rel="noopener">${esc(offUrl)} ↗</a></div>` : ""}
+                <div style="font-weight:700;font-size:0.92rem;">${esc(title)}</div>
+                ${
+                  it.official_url
+                    ? `<div style="font-size:0.79rem;margin-top:3px;word-break:break-all;"><a href="${esc(it.official_url)}" target="_blank" rel="noopener">${esc(it.official_url)} ↗</a></div>`
+                    : ""
+                }
+                ${
+                  noteLine
+                    ? `<div style="font-size:0.78rem;color:var(--ink-secondary);margin-top:4px;">${esc(noteLine)}</div>`
+                    : ""
+                }
               </div>
-              <a class="btn btn-sm" href="${esc(it.html_url)}" target="_blank" rel="noopener">查看進度 ↗</a>
+              ${
+                it.official_url
+                  ? `<a class="btn btn-sm" href="${esc(it.official_url)}" target="_blank" rel="noopener">查看官網 ↗</a>`
+                  : ""
+              }
             </div>`;
         })
         .join("");
@@ -436,8 +578,12 @@
       state.tents = window.TENT_DATA.tents;
     }
 
-    // Render quick official brand directory
-    $("#brand-directory").innerHTML = OFFICIAL_BRANDS.slice(0, 24)
+    try {
+      const savedNick = localStorage.getItem(STORAGE_NICKNAME);
+      if (savedNick) $("#submitter-input").value = savedNick;
+    } catch (_) {}
+
+    $("#brand-directory").innerHTML = OFFICIAL_BRANDS.slice(0, 26)
       .map((b) => `<a class="brand-chip" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)} ↗</a>`)
       .join("");
 
@@ -458,37 +604,21 @@
       const checked = e.target.checked && !!state.verified;
       $("#confirm-label").classList.toggle("checked", checked);
       setLocked("step-3", !checked);
-      $("#submit-github-btn").disabled = !checked;
+      $("#submit-request-btn").disabled = !checked;
       $("#copy-request-btn").disabled = !checked;
     });
 
-    $("#submit-github-btn").addEventListener("click", () => {
-      if (!state.verified || !$("#confirm-official-cb").checked) return;
-      if (!requireNickname()) return;
-      const { issueTitle, body } = buildRequestPayload();
-      const params = new URLSearchParams({
-        labels: ISSUE_LABEL,
-        title: issueTitle,
-        body,
-      });
-      const url = `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues/new?${params.toString()}`;
-      window.open(url, "_blank", "noopener");
-      showAlert(
-        $("#submit-feedback"),
-        "ok",
-        `已為你開啟預填好的新增申請表單，請在開啟的新分頁按下綠色 <strong>Create / Submit new issue</strong> 即可送出！送出後按下方「重新整理」即可看到排隊進度。`
-      );
-    });
+    $("#submit-request-btn").addEventListener("click", handleSubmitRequest);
 
     $("#copy-request-btn").addEventListener("click", () => {
       if (!state.verified || !$("#confirm-official-cb").checked) return;
       if (!requireNickname()) return;
-      const { plainText } = buildRequestPayload();
+      const { plainText } = buildRequestData();
       navigator.clipboard.writeText(plainText).then(() => {
         showAlert(
           $("#submit-feedback"),
           "ok",
-          `<strong>✓ 已複製「原廠驗證申請卡」到剪貼簿！</strong> 直接貼到 LINE 或訊息傳給版主即可，保證不會對錯帳篷型號。`
+          `<strong>✓ 已複製「原廠驗證申請卡」到剪貼簿！</strong> 可直接貼到 LINE 分享給朋友參考。`
         );
       });
     });
