@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const STORAGE_COMPARE = "tent_compare_selected_v1";
+  const STORAGE_COMPARE = "tent_compare_selected_v2";
 
   const state = {
     meta: {},
@@ -19,6 +19,8 @@
     sortBy: "newest",
     cardMediaMode: {}, // id -> 'photo' | 'dim'
     compareIds: [],
+    compareActivated: false, // only true after user visits compare tab or clicks "+ 加入比較"
+    dockDismissed: false,
     compareDimIdx: {}, // id -> index in dim_diagrams
     diffOnly: false,
     matrixSort: { key: "order", dir: -1 },
@@ -123,6 +125,21 @@
   // ---------- View Switching ----------
   function switchView(view) {
     state.activeView = view;
+    if (view === "compare") {
+      state.compareActivated = true;
+      state.dockDismissed = false;
+      if (state.compareIds.length < 2) {
+        const defaults = (state.meta.default_compare_ids || state.tents.slice(0, 3).map((t) => t.id)).filter((id) => getTent(id));
+        const merged = [...state.compareIds];
+        defaults.forEach((id) => {
+          if (merged.length < 3 && !merged.includes(id)) merged.push(id);
+        });
+        state.compareIds = merged;
+        saveCompareIds();
+        updateCounts();
+        renderCatalog();
+      }
+    }
     $$(".nav-tab").forEach((btn) => {
       const on = btn.dataset.view === view;
       btn.classList.toggle("active", on);
@@ -148,6 +165,8 @@
         return;
       }
       state.compareIds.push(id);
+      state.compareActivated = true;
+      state.dockDismissed = false;
     }
     saveCompareIds();
     updateCounts();
@@ -159,14 +178,16 @@
 
   function updateCounts() {
     $("#count-catalog").textContent = state.tents.length;
-    $("#count-compare").textContent = state.compareIds.length;
+    const cc = $("#count-compare");
+    cc.textContent = state.compareIds.length;
+    cc.style.display = state.compareIds.length > 0 ? "" : "none";
     const totalDisc = state.tents.reduce((s, t) => s + (t.discrepancies?.length || 0), 0);
     $("#count-audit").textContent = `${totalDisc} 項`;
   }
 
   function renderDock() {
     const dock = $("#compare-dock");
-    if (state.activeView === "compare" || state.compareIds.length === 0) {
+    if (!state.compareActivated || state.dockDismissed || state.activeView === "compare" || state.compareIds.length === 0) {
       dock.classList.add("hidden");
       return;
     }
@@ -1046,9 +1067,14 @@
     $("#dock-go-compare").addEventListener("click", () => switchView("compare"));
     $("#dock-clear").addEventListener("click", () => {
       state.compareIds = [];
+      state.compareActivated = false;
       saveCompareIds();
       updateCounts();
       renderCatalog();
+      renderDock();
+    });
+    $("#dock-hide").addEventListener("click", () => {
+      state.dockDismissed = true;
       renderDock();
     });
 
@@ -1120,18 +1146,18 @@
     state.meta = data.meta || {};
     state.tents = data.tents;
 
-    // Restore comparison list or use default 3 tents
+    // Restore user's previously saved comparison list, but keep dock hidden on initial entry
     let saved = null;
     try {
       saved = JSON.parse(localStorage.getItem(STORAGE_COMPARE) || "null");
     } catch (_) {}
 
-    if (Array.isArray(saved) && saved.length >= 2) {
+    if (Array.isArray(saved) && saved.length > 0) {
       state.compareIds = saved.filter((id) => getTent(id)).slice(0, 4);
+    } else {
+      state.compareIds = [];
     }
-    if (state.compareIds.length < 2) {
-      state.compareIds = (state.meta.default_compare_ids || state.tents.slice(0, 3).map((t) => t.id)).filter((id) => getTent(id));
-    }
+    state.compareActivated = false;
 
     bindEvents();
     renderAll();
