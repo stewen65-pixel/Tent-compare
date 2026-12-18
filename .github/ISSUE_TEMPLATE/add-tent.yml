@@ -1,0 +1,31 @@
+name: 新增帳篷申請（原廠官網驗證）
+description: 提供原廠官網單一產品頁網址，申請將帳篷加入候選清單與比較網頁
+title: "[新增帳篷] "
+labels: ["tent-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        為確保帳篷型號、尺寸與規格完全正確，請務必提供**品牌原廠官網的單一商品頁網址**（建議直接使用網站上的 [新增帳篷驗證頁](https://stewen65-pixel.github.io/Tent-compare/add.html) 進行自動驗證後送出）。
+  - type: input
+    id: official_url
+    attributes:
+      label: 原廠官網產品頁網址（必填）
+      description: 必須為品牌原廠官網的單一產品介紹頁（不接受首頁、YouTube、蝦皮／Momo／部落格連結）
+      placeholder: https://zanearts.com/products/zeku-m
+    validations:
+      required: true
+  - type: input
+    id: official_title
+    attributes:
+      label: 原廠頁面顯示之型號名稱
+      placeholder: 例如：ZEKU-M / PS-003
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 推薦原因／心得備註（選填）
+      placeholder: 吸引你的特點、想比較的項目，或看過的台灣參考價
+    validations:
+      required: false

@@ -546,13 +546,38 @@ def pull_from_sheet(download_images=True):
     print(f"Pulled {len(tents)} tents from Google Sheet '{SHEET_TAB}' -> updated site/data/tents.json & tents.js!")
 
 
+def list_inbox_requests():
+    url = "https://api.github.com/repos/stewen65-pixel/Tent-compare/issues?labels=tent-request&state=open&per_page=30"
+    req = urllib.request.Request(url, headers={"User-Agent": "tent-compare-sync", "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        issues = json.loads(resp.read().decode("utf-8"))
+    if not issues:
+        print("目前沒有待收錄的新增帳篷申請（open tent-request issues = 0）。")
+        return
+    print(f"找到 {len(issues)} 筆待收錄帳篷申請：")
+    for it in issues:
+        body = it.get("body") or ""
+        m = re.search(r"<!-- TENT_REQUEST_JSON\s*(\{.*?\})\s*-->", body, re.S)
+        parsed = json.loads(m.group(1)) if m else {}
+        off_url = parsed.get("official_url")
+        if not off_url:
+            um = re.search(r"https?://[^\s)\"'>]+", body)
+            off_url = um.group(0) if um else "(未找到網址)"
+        print(f"  #{it['number']} | {it['title']}")
+        print(f"    原廠網址: {off_url}")
+        if parsed.get("submitter"):
+            print(f"    推薦人: {parsed['submitter']} | 備註: {parsed.get('pros', '')}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Sync Tent Comparison Web App with Google Sheet")
-    parser.add_argument("action", choices=["pull", "push"], help="pull: Sheet -> Web; push: Web -> Sheet")
+    parser.add_argument("action", choices=["pull", "push", "inbox"], help="pull: Sheet -> Web; push: Web -> Sheet; inbox: list pending GitHub requests")
     parser.add_argument("--no-download", action="store_true", help="Skip downloading new remote images during pull")
     args = parser.parse_args()
     if args.action == "push":
         push_to_sheet()
+    elif args.action == "inbox":
+        list_inbox_requests()
     else:
         pull_from_sheet(download_images=not args.no_download)
 

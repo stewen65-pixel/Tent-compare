@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新增帳篷｜帳篷候選清單</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner" style="padding-bottom:14px;">
+      <div class="header-top" style="padding-bottom:0;">
+        <div class="brand-block">
+          <a href="index.html" class="brand-mark" aria-label="返回帳篷候選清單" style="text-decoration:none;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 21 12 4l8.5 17H3.5Z"/>
+              <path d="M12 4v17"/>
+              <path d="M8.5 21 12 14l3.5 7"/>
+            </svg>
+          </a>
+          <div>
+            <h1 class="brand-title">
+              新增帳篷到候選清單
+              <span class="verified-chip">原廠官網驗證機制</span>
+            </h1>
+            <p class="brand-sub">必須提供原廠官方產品頁面作為唯一型號判定依據</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-sm" href="index.html">← 返回帳篷清單與比較</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="add-container">
+    <div class="add-rule-banner">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+        為什麼一定要貼「原廠官方產品頁」？
+      </h2>
+      <p>
+        同系列帳篷常有不同尺寸、布料或年度改款（例如 <strong>CIRCUS TC vs MID</strong>、<strong>Gilia vs plus</strong>、<strong>LOLO vs LOLO-M</strong>）。
+        為避免手打名稱、YouTube 影片或電商賣場導致規格與預期帳篷不符，本頁<strong>強制以原廠官網的單一商品頁網址作為唯一判定依據</strong>，系統會即時抓取官方頁面標題與圖片供你核對，後續收錄的尺寸圖與規格也全部以該原廠頁面為準。
+      </p>
+    </div>
+
+    <!-- STEP 1: Official URL Input & Validation -->
+    <section class="step-card" id="step-1">
+      <div class="step-head">
+        <span class="step-badge">1</span>
+        <h3>貼上「原廠官網」的該頂帳篷產品頁網址（必填）</h3>
+      </div>
+
+      <div>
+        <label class="field-label" for="official-url-input">原廠帳篷產品頁 URL</label>
+        <div class="url-row">
+          <input
+            id="official-url-input"
+            class="field-input"
+            style="flex:1 1 320px;"
+            type="url"
+            placeholder="例如：https://zanearts.com/products/zeku-m 或 https://ec.snowpeak.co.jp/item/..."
+            autocomplete="off"
+          />
+          <button id="verify-url-btn" class="btn btn-primary" type="button">驗證原廠頁面</button>
+        </div>
+        <p class="field-hint">
+          請貼上該頂帳篷的「單一商品詳細頁」網址；不接受品牌首頁、YouTube、蝦皮／Momo／Amazon／樂天／部落格或代購賣場連結。
+        </p>
+      </div>
+
+      <div id="url-alert" class="alert-box"></div>
+
+      <details style="font-size:0.82rem;color:var(--ink-secondary);">
+        <summary style="cursor:pointer;font-weight:600;color:var(--pine);">常用露營品牌原廠官網快速連結（點開找產品頁）</summary>
+        <div class="brand-chips" style="margin-top:10px;" id="brand-directory"></div>
+      </details>
+    </section>
+
+    <!-- STEP 2: Live Official Page Preview & Confirmation -->
+    <section class="step-card is-locked" id="step-2">
+      <div class="step-head">
+        <span class="step-badge">2</span>
+        <h3>核對原廠頁面資訊（確認與你想要的帳篷完全一致）</h3>
+      </div>
+
+      <div id="preview-wrap">
+        <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);">完成步驟 1 驗證後，這裡會顯示原廠官網的頁面標題、縮圖與網域驗證結果。</p>
+      </div>
+
+      <div id="dup-alert" class="alert-box"></div>
+
+      <label class="confirm-check" id="confirm-label">
+        <input type="checkbox" id="confirm-official-cb" disabled />
+        <span>
+          我已核對上方的<strong>原廠頁面標題與網址</strong>，確認這就是我要新增的正確帳篷型號與版本；我了解最終收錄的尺寸圖與所有規格將以此原廠頁面為準。
+        </span>
+      </label>
+    </section>
+
+    <!-- STEP 3: Optional Notes & Submit -->
+    <section class="step-card is-locked" id="step-3">
+      <div class="step-head">
+        <span class="step-badge">3</span>
+        <h3>補充心得備註並送出新增申請</h3>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label" for="submitter-input">推薦人暱稱（選填）</label>
+          <input id="submitter-input" class="field-input" type="text" placeholder="例如：小華、Steweee" maxlength="40" />
+        </div>
+        <div>
+          <label class="field-label" for="tw-price-input">看過的台灣參考價（選填）</label>
+          <input id="tw-price-input" class="field-input" type="text" placeholder="例如：NT$18,500（僅作參考，不影響原廠判定）" maxlength="80" />
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="pros-input">吸引你的優點／想比較的原因（選填）</label>
+        <textarea id="pros-input" class="field-textarea" rows="3" placeholder="例如：看上它的 220cm 挑高、TC 棉遮光、兩人一房一廳空間剛好..."></textarea>
+      </div>
+
+      <div>
+        <label class="field-label" for="cons-input">目前擔心的缺點或想確認的地方（選填）</label>
+        <textarea id="cons-input" class="field-textarea" rows="2" placeholder="例如：不確定營釘數或抗風性、重量偏重..."></textarea>
+      </div>
+
+      <div class="submit-actions">
+        <button id="submit-github-btn" class="btn btn-primary" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          送出至待收錄清單（GitHub）
+        </button>
+        <button id="copy-request-btn" class="btn" type="button" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          沒有 GitHub 帳號？一鍵複製已驗證申請卡傳給版主
+        </button>
+      </div>
+      <div id="submit-feedback" class="alert-box"></div>
+      <p class="field-hint" style="margin:0;">
+        送出後將由版主依該原廠官網頁面查證完整規格與二／三視尺寸圖，收錄後會自動出現在首頁<strong>最上方（最新加入優先）</strong>。
+      </p>
+    </section>
+
+    <!-- Live Pending / Recent Requests Feed -->
+    <section class="step-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div class="step-head">
+          <span class="step-badge" style="background:var(--clay);">★</span>
+          <h3>目前待收錄／近期新增申請</h3>
+        </div>
+        <button id="refresh-requests-btn" class="btn btn-sm" type="button">重新整理</button>
+      </div>
+      <div id="pending-requests" class="request-list">
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">讀取中...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="data/tents.js"></script>
+  <script src="add.js"></script>
+</body>
+</html>

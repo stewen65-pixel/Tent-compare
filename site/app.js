@@ -16,12 +16,12 @@
       activeOnly: false,
       globalDim: false,
     },
-    sortBy: "order",
+    sortBy: "newest",
     cardMediaMode: {}, // id -> 'photo' | 'dim'
     compareIds: [],
     compareDimIdx: {}, // id -> index in dim_diagrams
     diffOnly: false,
-    matrixSort: { key: "order", dir: 1 },
+    matrixSort: { key: "order", dir: -1 },
     lightbox: { items: [], idx: 0 },
     detailId: null,
     detailImgIdx: 0,
@@ -218,6 +218,7 @@
     });
 
     const sortMap = {
+      newest: (a, b) => b.order - a.order,
       order: (a, b) => a.order - b.order,
       "weight-asc": (a, b) => (a.weight_kg ?? 999) - (b.weight_kg ?? 999),
       "weight-desc": (a, b) => (b.weight_kg ?? -1) - (a.weight_kg ?? -1),
@@ -225,7 +226,7 @@
       "height-desc": (a, b) => (b.height_cm ?? -1) - (a.height_cm ?? -1),
       "price-asc": (a, b) => (a.price_twd_sort ?? 999999) - (b.price_twd_sort ?? 999999),
     };
-    list.sort(sortMap[state.sortBy] || sortMap.order);
+    list.sort(sortMap[state.sortBy] || sortMap.newest);
     return list;
   }
 
@@ -239,12 +240,15 @@
       return;
     }
 
+    const maxOrder = Math.max(...state.tents.map((t) => t.order || 0), 0);
+
     $("#catalog-grid").innerHTML = list
       .map((t) => {
         const mode = state.cardMediaMode[t.id] || (state.filters.globalDim ? "dim" : "photo");
         const dimSrc = t.images?.dim_diagrams?.[0]?.src || t.images.photo;
         const imgSrc = mode === "dim" ? dimSrc : t.images.photo;
         const isComp = state.compareIds.includes(t.id);
+        const isNewest = t.order === maxOrder && maxOrder > 0;
         const dimCount = (t.images?.dim_diagrams || []).length;
         const discCount = (t.discrepancies || []).length;
         const noteText = t.user_pros || t.notes || "";
@@ -253,6 +257,7 @@
           <article class="tent-card ${isComp ? "is-compared" : ""}">
             <div class="card-media" data-zoom-tent="${esc(t.id)}" data-zoom-mode="${mode}">
               <div class="media-status">
+                ${isNewest ? `<span class="badge badge-newest">NEW 最新加入</span>` : ""}
                 ${statusBadge(t)}
               </div>
               <div class="media-toggle" onclick="event.stopPropagation()">

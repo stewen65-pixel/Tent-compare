@@ -30,7 +30,11 @@
           </div>
         </div>
         <div class="header-actions">
-          <button class="btn btn-sm btn-primary" id="header-go-compare" type="button">
+          <a class="btn btn-sm btn-primary" href="add.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            新增帳篷
+          </a>
+          <button class="btn btn-sm" id="header-go-compare" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M8 3H3v5M16 21h5v-5M8 21H3v-5M12 3v18"/></svg>
             並列比較帳篷
           </button>
@@ -68,7 +72,8 @@
           </div>
           <div class="pill-group" id="category-pills"></div>
           <select id="sort-select" class="sort-select" aria-label="排序方式">
-            <option value="order">排序：原清單順序</option>
+            <option value="newest" selected>排序：最新加入優先</option>
+            <option value="order">排序：最早加入優先</option>
             <option value="weight-asc">重量：輕 → 重</option>
             <option value="weight-desc">重量：重 → 輕</option>
             <option value="length-asc">展開長度：短 → 長</option>
