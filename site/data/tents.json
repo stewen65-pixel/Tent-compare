@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "帳篷候選清單｜原廠規格查證與比較",
-    "updated_at": "2026-12-18 15:03",
-    "count": 13,
+    "updated_at": "2026-12-18 19:11",
+    "count": 14,
     "default_compare_ids": [
       "zanearts-lolo-m",
       "sabbatical-morning-glory-tc",
@@ -1312,6 +1312,93 @@
           {
             "src": "images/ratelworks-horn_official_dim2.png",
             "label": "原廠營位佔地示意圖（全閉 8×8m ／ 全面跳起 10×10m 含車）"
+          }
+        ]
+      }
+    },
+    {
+      "order": 14,
+      "id": "pomoly-dome-x4-pro",
+      "brand": "POMOLY",
+      "brand_full": "POMOLY（柏莫利）",
+      "display_name": "Dome X4 Pro（基地球型柴爐帳）",
+      "model": "Dome X4 Pro",
+      "model_zh": "Dome X4 Pro 基地球型帳",
+      "model_code": "Dome X4 Pro（PM0200）",
+      "recommended_by": "Stewen",
+      "category": "圓頂帳",
+      "type_detail": "自立式六邊形球型柴爐熱帳（4-Season Freestanding Geodesic Dome Hot Tent；6 根等長營柱對稱結構，3 面三角雙層門＋大面積側紗網窗）",
+      "status": "販售中",
+      "status_code": "active",
+      "capacity": "2 人（含內帳與柴爐舒適空間）／最多 4 人（僅使用外帳當基地／客廳帳）",
+      "price_official": "US$640.00（POMOLY 官網全配定價，促銷約 US$601.60–608.00；含外帳、內帳、可拆式防火地墊）",
+      "price_official_short": "US$640.00（官網全配含內帳與防火地墊）",
+      "price_tw": "NT$23,900（台灣代理商全配組合參考價：含外帳、內帳、可拆式防火地墊；部分通路定價 NT$26,000／優惠約 NT$19,120）",
+      "price_tw_short": "NT$23,900（台灣全配含內帳與防火地墊）",
+      "price_twd_sort": 23900,
+      "size_setup": "350 × 305 × 165(H) cm（11.5 × 10 × 5.4 ft；六邊形底面積約 8.0 ㎡ / 86.1 sq ft）",
+      "length_cm": 350,
+      "width_cm": 305,
+      "height_cm": 165,
+      "door_height": "原廠未標示精確門洞高度（頂高 165cm，3 扇大面積三角雙層門）",
+      "door_height_cm": null,
+      "size_inner": "310（前寬）× 130（深）× 155（後寬）cm（半六邊形梯形吊掛內帳，面積約 3.0 ㎡ / 32.3 sq ft）",
+      "size_vestibule": "前側柴爐／起居空間約 5.0 ㎡（全帳 8.0 ㎡ 扣除內帳 3.0 ㎡）；附 330 × 286 cm（邊長 165cm）可拆式六角防火地墊",
+      "size_packed": "原廠規格表未標示收納袋公分數（附專用收納袋）",
+      "weight_kg": 9.4,
+      "weight_total": "全配 9.4 kg（外帳含營柱 6.9kg ＋ 內帳 1.2kg ＋ 可拆式防火地墊 1.3kg；不含地墊 8.1kg）",
+      "weight_breakdown": "外帳含 6 支營柱 6.9 kg (15.2 lb)／內帳 1.2 kg (2.65 lb)／可拆式防火地墊 1.3 kg (2.87 lb)",
+      "is_tc": false,
+      "tc_label": "化纖 (40D 矽膠抗撕裂尼龍)",
+      "material_fly": "40D 防撕裂矽膠尼龍（40D Ripstop Silnylon），PU 塗層（耐水壓 3,000mm）、全縫線高溫壓膠、YKK 防水拉鍊；附 6 面內外雪裙",
+      "material_inner": "高密防蚊紗網 ＋ 40D 防撕裂矽膠尼龍（底布 PU 3,000mm）；頂部與底部附儲物袋、頂部營燈掛勾與拉鍊通風口",
+      "material_floor": "可拆式六角地墊：210D 牛津布 ＋ 柴爐區（約 1/6 面積）防火阻燃布（扣具固定，可完整拆卸供冰釣／土間使用）",
+      "material_inner_floor": "內帳：高密紗網＋40D 防撕裂矽膠尼龍（PU 3,000mm） ／ 地墊：210D 牛津布＋1/6 柴爐防火阻燃布（可拆卸）",
+      "material_pole": "7001 鋁合金營柱 φ10mm × 6 支（等長點對稱球型交叉骨架，高應力交叉點 Dyneema 補強）",
+      "waterproof": "外帳 3,000 mm（全縫線高溫壓膠＋YKK 防水拉鍊）／內帳底布 3,000 mm",
+      "waterproof_mm": 3000,
+      "inner_included": true,
+      "inner_tent": "全配含吊掛式內帳 ×1（2 人用，雙門對應外帳）＋ 可拆式六角防火地墊 ×1",
+      "stove_hole_bool": true,
+      "stove_hole": "true：標配耐高溫柴爐煙囪孔（外層附拉鍊式防水雨罩可完全覆蓋），搭配可拆式六角地墊內建 1/6 柴爐區防火布",
+      "pegs": "7075 加粗鋁合金 Y 型營釘（長 25cm / 9.8in；原廠規格表未標示支數）",
+      "accessories": "Dome X4 Pro 外帳×1、吊掛式內帳×1、可拆式防火六角地墊×1、7001 鋁合金營柱（φ10mm）×6、7075 鋁合金營釘（25cm）、營繩（附調節片）×9、頂部防雨帽、頂部三角晾網、備用掛勾／營柱修補套管、專用收納袋",
+      "features": [
+        "6 根等長 7001 鋁合金營柱（φ10mm）點對稱自立式球型結構，抗風雪能力強且搭設邏輯單純",
+        "Pro 升級款具備 3 面三角雙層拉鍊門＋大面積側紗網窗＋6 面內外雪裙，四季通風與冬季防風雪兼顧",
+        "標配耐高溫柴爐煙囪孔（附拉鍊防水雨罩）與可拆卸六角防火地墊（1/6 面積為防火布），可切換暖爐客廳或無底布土間模式",
+        "40D 抗撕裂矽膠尼龍＋PU 3,000mm 防水塗層與全縫線高溫壓膠，全配含內帳與地墊僅 9.4kg",
+        "吊掛式內帳（310×130/155cm）雙門對應外帳進出便利，附頂部三角晾網、營燈掛勾與頂底雙儲物袋",
+        "高應力營柱交叉點採 Dyneema 補強，搭配 YKK 防水拉鍊與 7075 加粗 25cm 鋁合金營釘"
+      ],
+      "user_length_note": "350 × 305 cm（正六邊形球型帳，自立式結構）",
+      "user_price_note": "NT$23,900（台灣全配）／US$640（官網）",
+      "user_pros": "",
+      "user_cons": "",
+      "discrepancies": [],
+      "notes": "POMOLY 2024 Pro 升級款（相較原版 Dome X4 增加大面積拉鍊側紗網窗與全天候防風雨細節強化）。防火地墊僅保護地墊不被火星燒毀，高溫爐底仍需搭配隔熱墊／防火毯以保護草地或木棧板。",
+      "official_url": "https://www.pomoly.com/POMOLY-Dome-X4-Pro-Freestanding-Dome-Camping-Hot-Tent-POMOLY-New-Arrival-2024-p2656299.html",
+      "ref_url": "https://www.perigoods.com.tw/products/domex4-1",
+      "sources": [
+        {
+          "url": "https://www.pomoly.com/POMOLY-Dome-X4-Pro-Freestanding-Dome-Camping-Hot-Tent-POMOLY-New-Arrival-2024-p2656299.html",
+          "used_for": "原廠產品頁規格（40D Ripstop Silnylon PU 3000mm、外帳含桿 6.9kg、內帳 1.2kg、地墊 1.3kg、高度 165cm、底面積 8㎡ / 內帳 3㎡、7001 鋁合金 10mm 營柱、US$640 定價）"
+        },
+        {
+          "url": "https://www.perigoods.com.tw/products/domex4-1",
+          "used_for": "台灣授權代理轉載之原廠外帳／內帳／地墊完整尺寸圖（350×305 / 310×130×155 / 330×286×165cm）、官方產品照與台灣參考價 NT$23,900"
+        }
+      ],
+      "images": {
+        "photo": "images/pomoly-dome-x4-pro_official_photo.jpg",
+        "field_photo": "images/pomoly-dome-x4-pro_photo.png",
+        "official_photo_url": "https://img.shoplineapp.com/media/image_clips/68761d0eb09276001241c503/original.jpg",
+        "official_dim_url": "https://img.shoplineapp.com/media/image_clips/641828911859990019513a0b/original.jpg",
+        "official_dim2_url": "",
+        "dim_diagrams": [
+          {
+            "src": "images/pomoly-dome-x4-pro_official_dim1.jpg",
+            "label": "原廠三段尺寸平面圖（外帳 350×305cm・內帳 310×130/155cm・地墊 330×286/165cm；頂高 165cm）"
           }
         ]
       }

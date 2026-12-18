@@ -127,6 +127,22 @@
     } catch (_) {}
   }
 
+  async function fetchPendingCount() {
+    const el = $("#header-pending-badge");
+    if (!el || !NOTES_API_BASE) return;
+    try {
+      const res = await fetch(`${NOTES_API_BASE}/api/requests?status=pending&t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const count = Array.isArray(data.requests) ? data.requests.length : 0;
+      el.classList.toggle("has-pending", count > 0);
+      el.textContent = count > 0 ? `⏳ 待加入 ${count} 頂` : "待加入 0 頂";
+    } catch (_) {
+      el.classList.remove("has-pending");
+      el.textContent = "待加入 0 頂";
+    }
+  }
+
   async function fetchCloudNotes() {
     if (!NOTES_API_BASE) {
       state.notesCloudStatus = "offline";
@@ -1384,6 +1400,7 @@
     bindEvents();
     renderAll();
     fetchCloudNotes();
+    fetchPendingCount();
   }
 
   init();

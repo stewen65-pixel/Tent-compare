@@ -151,6 +151,34 @@ a:hover {
   flex-wrap: wrap;
 }
 
+.pending-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pending-note:hover {
+  border-color: var(--clay);
+  color: var(--clay);
+  text-decoration: none;
+}
+
+.pending-note.has-pending {
+  background: var(--amber-soft);
+  border-color: rgba(180, 114, 30, 0.45);
+  color: var(--amber);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
