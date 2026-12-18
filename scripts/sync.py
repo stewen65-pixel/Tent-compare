@@ -22,29 +22,42 @@ DATA_JSON = os.path.join(ROOT, "site", "data", "tents.json")
 DATA_JS = os.path.join(ROOT, "site", "data", "tents.js")
 IMG_DIR = os.path.join(ROOT, "site", "images")
 
+DEFAULT_WORKER_URL = "https://tent-compare-api.stewen65.workers.dev"
 CONFIG_PATH = os.path.join(ROOT, ".sheet-config.json")
 WORKER_CONFIG_PATH = os.path.join(ROOT, ".worker-config.json")
 
 
+def load_sheet_config():
+    sid = os.environ.get("TENT_SPREADSHEET_ID", "").strip()
+    tab = os.environ.get("TENT_SHEET_TAB", "規格總表").strip() or "規格總表"
+    if os.path.exists(CONFIG_PATH):
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+            sid = sid or cfg.get("spreadsheet_id", "")
+            tab = cfg.get("sheet_tab", tab)
+    if not sid:
+        raise RuntimeError("Missing TENT_SPREADSHEET_ID env var (or local .sheet-config.json)")
+    return sid, tab
+
+
 def load_worker_config():
-    url = os.environ.get("TENT_WORKER_URL", "").rstrip("/")
-    token = os.environ.get("TENT_WORKER_ADMIN_TOKEN", "")
+    url = os.environ.get("TENT_WORKER_URL", "").strip().rstrip("/")
+    token = os.environ.get("TENT_WORKER_ADMIN_TOKEN", "").strip()
     if os.path.exists(WORKER_CONFIG_PATH):
         with open(WORKER_CONFIG_PATH, "r", encoding="utf-8") as f:
             cfg = json.load(f)
-            url = cfg.get("worker_url", url).rstrip("/")
-            token = cfg.get("admin_token", token)
-    if not url:
-        raise RuntimeError("Missing worker_url in .worker-config.json or TENT_WORKER_URL env var")
+            url = url or cfg.get("worker_url", "").rstrip("/")
+            token = token or cfg.get("admin_token", "")
+    url = url or DEFAULT_WORKER_URL
     return url, token
 
 
 def worker_api(method, path, body=None, admin=False):
     base, token = load_worker_config()
     headers = {"User-Agent": "tent-compare-sync/1.0"}
-    if admin:
-        if not token:
-            raise RuntimeError("Missing admin_token in .worker-config.json")
+    # Note: In Antigravity Cloud, X-Admin-Token may be injected automatically by a Network Secret proxy
+    # even when TENT_WORKER_ADMIN_TOKEN is not exposed as a shell env var.
+    if admin and token:
         headers["X-Admin-Token"] = token
     data = None
     if body is not None:
@@ -54,22 +67,6 @@ def worker_api(method, path, body=None, admin=False):
     with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read().decode("utf-8")
         return json.loads(raw) if raw else {}
-
-
-def load_sheet_config():
-    sid = os.environ.get("TENT_SPREADSHEET_ID", "")
-    tab = os.environ.get("TENT_SHEET_TAB", "規格總表")
-    if os.path.exists(CONFIG_PATH):
-        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-            cfg = json.load(f)
-            sid = cfg.get("spreadsheet_id", sid)
-            tab = cfg.get("sheet_tab", tab)
-    if not sid:
-        raise RuntimeError("Missing spreadsheet_id in .sheet-config.json or TENT_SPREADSHEET_ID env var")
-    return sid, tab
-
-
-SPREADSHEET_ID, SHEET_TAB = load_sheet_config()
 
 HEADERS = [
     "id",                    # A (0)
@@ -125,8 +122,8 @@ def run_gsheets(args):
     return res.stdout
 
 
-def get_sheets_map():
-    out = run_gsheets(["readonly", "list-sheets", SPREADSHEET_ID, "--json"])
+def get_sheets_map(spreadsheet_id):
+    out = run_gsheets(["readonly", "list-sheets", spreadsheet_id, "--json"])
     data = json.loads(out)
     # Handle either list of dicts or dict with sheets key
     sheets = data if isinstance(data, list) else data.get("sheets", [])
@@ -187,17 +184,18 @@ def tent_to_row(t, row_num):
 
 
 def push_to_sheet():
+    spreadsheet_id, sheet_tab = load_sheet_config()
     with open(DATA_JSON, "r", encoding="utf-8") as f:
         payload = json.load(f)
     tents = payload["tents"]
 
-    sheets = get_sheets_map()
-    if SHEET_TAB not in sheets:
-        print(f"Creating sheet tab '{SHEET_TAB}'...")
-        run_gsheets(["mutate", "add-sheet", SPREADSHEET_ID, "--title", SHEET_TAB])
-        sheets = get_sheets_map()
-    sheet_id = sheets[SHEET_TAB]
-    print(f"Target sheet '{SHEET_TAB}' (sheetId={sheet_id}), writing {len(tents)} tents...")
+    sheets = get_sheets_map(spreadsheet_id)
+    if sheet_tab not in sheets:
+        print(f"Creating sheet tab '{sheet_tab}'...")
+        run_gsheets(["mutate", "add-sheet", spreadsheet_id, "--title", sheet_tab])
+        sheets = get_sheets_map(spreadsheet_id)
+    sheet_id = sheets[sheet_tab]
+    print(f"Target sheet '{sheet_tab}' (sheetId={sheet_id}), writing {len(tents)} tents...")
 
     rows = [HEADERS]
     for i, t in enumerate(tents, start=2):
@@ -224,19 +222,19 @@ def push_to_sheet():
         json.dump({"requests": resize_req}, tf, ensure_ascii=False)
         resize_path = tf.name
     try:
-        run_gsheets(["mutate", "raw-batch", SPREADSHEET_ID, "-f", resize_path])
+        run_gsheets(["mutate", "raw-batch", spreadsheet_id, "-f", resize_path])
     finally:
         os.unlink(resize_path)
 
     # Write values with batch op
     batch_ops = [
-        {"op": "write", "range": f"'{SHEET_TAB}'!A1", "data": rows}
+        {"op": "write", "range": f"'{sheet_tab}'!A1", "data": rows}
     ]
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
         json.dump(batch_ops, tf, ensure_ascii=False)
         batch_path = tf.name
     try:
-        run_gsheets(["mutate", "batch", SPREADSHEET_ID, "-f", batch_path])
+        run_gsheets(["mutate", "batch", spreadsheet_id, "-f", batch_path])
     finally:
         os.unlink(batch_path)
 
@@ -359,11 +357,11 @@ def push_to_sheet():
         json.dump({"requests": fmt_reqs}, tf, ensure_ascii=False)
         fmt_path = tf.name
     try:
-        run_gsheets(["mutate", "raw-batch", SPREADSHEET_ID, "-f", fmt_path])
+        run_gsheets(["mutate", "raw-batch", spreadsheet_id, "-f", fmt_path])
     finally:
         os.unlink(fmt_path)
 
-    print(f"Successfully pushed {len(tents)} tents to Google Sheet tab '{SHEET_TAB}'!")
+    print(f"Successfully pushed {len(tents)} tents to Google Sheet tab '{sheet_tab}'!")
 
 
 def download_image_if_needed(url, prefix):
@@ -408,6 +406,7 @@ def slugify(text, idx):
 
 
 def pull_from_sheet(download_images=True):
+    spreadsheet_id, sheet_tab = load_sheet_config()
     existing_map = {}
     existing_meta = {}
     if os.path.exists(DATA_JSON):
@@ -417,7 +416,7 @@ def pull_from_sheet(download_images=True):
             for t in old.get("tents", []):
                 existing_map[t["id"]] = t
 
-    out = run_gsheets(["readonly", "read", SPREADSHEET_ID, f"'{SHEET_TAB}'!A1:AN200", "--json"])
+    out = run_gsheets(["readonly", "read", spreadsheet_id, f"'{sheet_tab}'!A1:AN200", "--json"])
     rows = json.loads(out)
     if not rows or len(rows) < 2:
         print(f"No data rows found in '{SHEET_TAB}'.")
@@ -550,11 +549,11 @@ def pull_from_sheet(download_images=True):
 
     # Also check if user added any brand-new tent column in original 工作表1
     try:
-        raw_tab1 = json.loads(run_gsheets(["readonly", "read", SPREADSHEET_ID, "'工作表1'!A1:Z1", "--json"]))
+        raw_tab1 = json.loads(run_gsheets(["readonly", "read", spreadsheet_id, "'工作表1'!A1:Z1", "--json"]))
         if raw_tab1 and raw_tab1[0]:
             tab1_names = [c.strip() for c in raw_tab1[0][1:] if str(c).strip()]
             if len(tab1_names) > len(tents):
-                print(f"⚠️  偵測到「工作表1」共有 {len(tab1_names)} 頂帳篷，而「{SHEET_TAB}」目前有 {len(tents)} 頂。新增的帳篷：{tab1_names[len(tents):]}")
+                print(f"⚠️  偵測到「工作表1」共有 {len(tab1_names)} 頂帳篷，而「{sheet_tab}」目前有 {len(tents)} 頂。新增的帳篷：{tab1_names[len(tents):]}")
     except Exception:
         pass
 
@@ -577,7 +576,7 @@ def pull_from_sheet(download_images=True):
         json.dump(payload, f, ensure_ascii=False, indent=2)
         f.write(";\n")
 
-    print(f"Pulled {len(tents)} tents from Google Sheet '{SHEET_TAB}' -> updated site/data/tents.json & tents.js!")
+    print(f"Pulled {len(tents)} tents from Google Sheet '{sheet_tab}' -> updated site/data/tents.json & tents.js!")
 
 
 def list_inbox_requests(status="pending"):
@@ -698,6 +697,54 @@ def add_tent_from_json(json_path):
     print(f"Added tent '{new_tent['id']}' (order={next_order}), total={len(tents)}")
 
 
+def verify_site_data():
+    with open(DATA_JSON, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    tents = data.get("tents")
+    if not isinstance(tents, list) or not tents:
+        raise RuntimeError("site/data/tents.json has no tents")
+    # Verify tents.js matches JSON payload cleanly
+    with open(DATA_JS, "r", encoding="utf-8") as f:
+        js_txt = f.read()
+    prefix = "window.TENT_DATA = "
+    idx = js_txt.find(prefix)
+    if idx < 0:
+        raise RuntimeError("site/data/tents.js missing window.TENT_DATA assignment")
+    parsed_js = json.loads(js_txt[idx + len(prefix):].rstrip(";\n\r "))
+    if len(parsed_js.get("tents") or []) != len(tents):
+        raise RuntimeError("site/data/tents.js tent count out of sync with tents.json")
+    # Verify images and privacy rules
+    seen_ids = set()
+    for t in tents:
+        tid = t.get("id")
+        if not tid or tid in seen_ids:
+            raise RuntimeError(f"Duplicate or missing tent id: {tid}")
+        seen_ids.add(tid)
+        imgs = t.get("images") or {}
+        for k in ("photo", "field_photo"):
+            p = imgs.get(k)
+            if p and not p.startswith("http"):
+                full = os.path.join(ROOT, "site", p)
+                if not os.path.isfile(full):
+                    raise FileNotFoundError(f"Missing image for {tid}: {p}")
+        dims = imgs.get("dim_diagrams") or []
+        if not dims:
+            raise RuntimeError(f"Tent {tid} is missing official dim_diagrams")
+        for d in dims:
+            p = d.get("src", "")
+            if p and not p.startswith("http"):
+                full = os.path.join(ROOT, "site", p)
+                if not os.path.isfile(full):
+                    raise FileNotFoundError(f"Missing dim diagram for {tid}: {p}")
+    for rel in ("site/index.html", "site/add.html", "site/add.js", "site/app.js", "site/data/tents.json"):
+        txt = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
+        if "docs.google.com/spreadsheets" in txt:
+            raise RuntimeError(f"Private Google Sheet URL leaked in {rel}")
+        if "compare-dock" in txt:
+            raise RuntimeError(f"Disallowed floating dock found in {rel}")
+    print(f"VERIFY_OK: {len(tents)} tents, all images & tents.js synced, zero leaks.")
+
+
 def delete_cloud_note(tent_id, note_id):
     worker_api("DELETE", f"/api/notes/{tent_id}/{note_id}", admin=True)
     print(f"已刪除雲端筆記 {tent_id}/{note_id}")
@@ -707,8 +754,8 @@ def main():
     parser = argparse.ArgumentParser(description="Sync Tent Comparison Web App with Google Sheet & Cloudflare Worker")
     parser.add_argument(
         "action",
-        choices=["pull", "push", "inbox", "mark-done", "notes", "delete-note", "fetch-page", "download-image", "add-tent"],
-        help="pull: Sheet->Web; push: Web->Sheet; inbox: list Worker requests; mark-done: mark request done; notes: list cloud notes; delete-note: admin delete note; fetch-page: fetch official page; download-image: save image to site/images; add-tent: append tent JSON",
+        choices=["pull", "push", "inbox", "mark-done", "notes", "delete-note", "fetch-page", "download-image", "add-tent", "verify"],
+        help="pull: Sheet->Web; push: Web->Sheet; inbox: list Worker requests; mark-done: mark request done; notes: list cloud notes; delete-note: admin delete note; fetch-page: fetch official page; download-image: save image to site/images; add-tent: append tent JSON; verify: validate data and images",
     )
     parser.add_argument("args", nargs="*", help="Optional positional args")
     parser.add_argument("--no-download", action="store_true", help="Skip downloading new remote images during pull")
@@ -742,6 +789,8 @@ def main():
         if not parsed.args:
             parser.error("add-tent requires <json_path>")
         add_tent_from_json(parsed.args[0])
+    elif parsed.action == "verify":
+        verify_site_data()
     else:
         pull_from_sheet(download_images=not parsed.no_download)
 
