@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#f7f5f0"/>
+  <rect x="16" y="16" width="768" height="418" rx="14" fill="#ffffff" stroke="#d8d2c5" stroke-width="1.5"/>
+  <text x="36" y="52" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="700" fill="#8b5e3c">ZANE ARTS｜規格比例示意圖</text>
+  <text x="36" y="78" font-family="Noto Sans TC, sans-serif" font-size="21" font-weight="700" fill="#1e2d26">KIIRA</text>
+
+  <text x="36" y="112" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="600" fill="#5c6b63">側視比例（展開長 × 最高高）</text>
+  <line x1="40" y1="265" x2="405" y2="265" stroke="#9aa79f" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <polygon points="65.0,265 120.8,113.4 319.2,113.4 375.0,265" fill="#e6efe9" stroke="#244236" stroke-width="2.5"/>
+  <line x1="65.0" y1="286" x2="375.0" y2="286" stroke="#244236" stroke-width="1.5"/>
+  <text x="220.0" y="305" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#244236">長 原廠未標示</text>
+  <line x1="47.0" y1="113.4" x2="47.0" y2="265" stroke="#b85d3b" stroke-width="1.5"/>
+  <text x="41.0" y="189.2" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#b85d3b">高 220 cm</text>
+
+  <line x1="430" y1="100" x2="430" y2="320" stroke="#e4dfd4" stroke-width="1"/>
+  <text x="456" y="112" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="600" fill="#5c6b63">俯視佔地（長 × 寬）</text>
+  <rect x="490.0" y="95.0" width="240.0" height="160.0" rx="8" fill="#efe9dc" stroke="#244236" stroke-width="2.2"/>
+  <text x="610.0" y="180.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#244236">原廠未標示 × 原廠未標示</text>
+  <text x="610.0" y="279.0" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#5c6b63">門高 150 cm</text>
+
+  <rect x="36" y="338" width="728" height="76" rx="10" fill="#f3f0e8"/>
+  <text x="56" y="365" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#5c6b63">總重量：<tspan font-weight="700" fill="#1e2d26">原廠未標示</tspan>　｜　收納尺寸：<tspan font-weight="700" fill="#1e2d26">75 × 30 × 35(h) cm</tspan></text>
+  <text x="56" y="393" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#5c6b63">外帳布料：<tspan font-weight="700" fill="#1e2d26">TC 科技棉與化纖複合 (本體150D聚酯纖維 + TC頂布)</tspan>　｜　耐水壓：<tspan font-weight="700" fill="#1e2d26">外帳耐水壓 1,500mm / 內帳底布耐水壓 1,500mm / TC頂布</tspan></text>
+</svg>
