@@ -673,6 +673,8 @@ async function readDigestState(env) {
       last_new_notes: Number(data.last_new_notes || 0),
       notified_request_ids: Array.isArray(data.notified_request_ids) ? data.notified_request_ids : [],
       notified_note_ids: Array.isArray(data.notified_note_ids) ? data.notified_note_ids : [],
+      dispatched_request_ids: Array.isArray(data.dispatched_request_ids) ? data.dispatched_request_ids : [],
+      last_dispatch_at: data.last_dispatch_at || null,
       last_notify_channels: Array.isArray(data.last_notify_channels) ? data.last_notify_channels : [],
     };
   }
@@ -687,6 +689,8 @@ async function readDigestState(env) {
     last_new_notes: 0,
     notified_request_ids: [],
     notified_note_ids: [],
+    dispatched_request_ids: [],
+    last_dispatch_at: null,
     last_notify_channels: [],
   };
 }
@@ -709,76 +713,30 @@ function flattenNotes(notesMap) {
   return flat;
 }
 
-async function createGithubIssueForRequest(env, reqItem) {
-  const token = String(env.GITHUB_TOKEN || "").trim();
+async function triggerGithubAutoIngest(env, triggerReason = "worker-5min-cron") {
+  const token = String(env.GH_WORKFLOW_TOKEN || "").trim();
   if (!token) return { sent: false, reason: "no_token" };
 
   const repo = String(env.GITHUB_REPO || DEFAULT_GITHUB_REPO).trim();
-  const title = `[新增帳篷] ${(reqItem.official_title || reqItem.brand_hint || reqItem.official_url || reqItem.id).slice(0, 72)}`;
-  const body = [
-    "### 24 小時雲端巡檢偵測到新帳篷申請",
-    `- **申請編號**：\`${reqItem.id}\``,
-    `- **推薦人**：${reqItem.submitter || "匿名"}`,
-    `- **原廠產品頁網址**：${reqItem.official_url || "—"}`,
-    `- **官方標題**：${reqItem.official_title || "—"}`,
-    reqItem.tw_price_note ? `- **台灣參考售價**：${reqItem.tw_price_note}` : null,
-    reqItem.pros ? `- **優點／想比較原因**：${reqItem.pros}` : null,
-    reqItem.cons ? `- **疑問／擔心缺點**：${reqItem.cons}` : null,
-    `- **提交時間**：${reqItem.submitted_at || "—"}`,
-    "",
-    "打開 Antigravity 雲端專案「帳篷候選清單」說一聲「幫我收錄待加入帳篷」，即可依原廠官網查證規格與尺寸圖並同步更新 Google Sheet 與網頁。",
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const resp = await fetch(`https://api.github.com/repos/${repo}/issues`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json",
-      "User-Agent": "tent-compare-api-worker",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-    body: JSON.stringify({
-      title,
-      body,
-      labels: ["tent-request"],
-    }),
-    signal: AbortSignal.timeout(8000),
-  });
-  return { sent: resp.ok, status: resp.status };
-}
-
-async function sendWebhookAlert(env, summaryText, details) {
-  const webhookUrl = String(env.NOTIFY_WEBHOOK_URL || "").trim();
-  if (!webhookUrl || !/^https:\/\//i.test(webhookUrl)) {
-    return { sent: false, reason: "no_webhook" };
-  }
-
-  let headers = { "Content-Type": "application/json" };
-  let body;
-  if (/discord(?:app)?\.com\/api\/webhooks\//i.test(webhookUrl)) {
-    body = JSON.stringify({ content: summaryText.slice(0, 1900) });
-  } else if (/hooks\.slack\.com\//i.test(webhookUrl)) {
-    body = JSON.stringify({ text: summaryText.slice(0, 3000) });
-  } else if (/ntfy\.sh\//i.test(webhookUrl)) {
-    headers = {
-      "Content-Type": "text/plain; charset=utf-8",
-      Title: "Tent-compare: New candidate data",
-      Tags: "tent,bell",
-    };
-    body = summaryText;
-  } else {
-    body = JSON.stringify({ text: summaryText, ...details });
-  }
-
-  const resp = await fetch(webhookUrl, {
-    method: "POST",
-    headers,
-    body,
-    signal: AbortSignal.timeout(8000),
-  });
+  const workflowFile = String(env.GH_WORKFLOW_FILE || "auto-ingest.yml").trim();
+  const resp = await fetch(
+    `https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "User-Agent": "tent-compare-api-worker",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      body: JSON.stringify({
+        ref: "main",
+        inputs: { reason: String(triggerReason).slice(0, 60) },
+      }),
+      signal: AbortSignal.timeout(8000),
+    }
+  );
   return { sent: resp.ok, status: resp.status };
 }
 
@@ -793,54 +751,29 @@ async function runScheduledCheck(env, { trigger = "cron", force = false } = {}) 
   const allNotes = flattenNotes(notesMap);
   const notifiedReqSet = new Set(prevState.notified_request_ids);
   const notifiedNoteSet = new Set(prevState.notified_note_ids);
+  const dispatchedSet = new Set(prevState.dispatched_request_ids);
 
   const newRequests = pending.filter((r) => !notifiedReqSet.has(r.id));
+  const undispatchedRequests = pending.filter((r) => !dispatchedSet.has(r.id));
   const newNotes = allNotes.filter((n) => !notifiedNoteSet.has(n.id));
   const channelsUsed = [];
 
-  const shouldNotify = newRequests.length > 0 || newNotes.length > 0 || (force && pending.length > 0);
-  if (shouldNotify) {
-    const reqsToReport = newRequests.length > 0 ? newRequests : pending;
-
-    if (env.GITHUB_TOKEN && newRequests.length > 0) {
-      let ghOkCount = 0;
-      for (const reqItem of newRequests.slice(0, 5)) {
-        try {
-          const r = await createGithubIssueForRequest(env, reqItem);
-          if (r.sent) {
-            ghOkCount += 1;
-            notifiedReqSet.add(reqItem.id);
-          }
-        } catch (_) {}
+  // Event-driven silent auto-ingest:
+  // ONLY wake GitHub Actions when there is a new pending submission (or manual force / 30-min retry).
+  // Never sends emails, push notifications, or opens GitHub Issues.
+  let lastDispatchAt = prevState.last_dispatch_at || null;
+  const lastDispatchMs = lastDispatchAt ? Date.parse(lastDispatchAt) : 0;
+  const retryDue = pending.length > 0 && (!lastDispatchMs || Date.now() - lastDispatchMs >= 30 * 60 * 1000);
+  if (env.GH_WORKFLOW_TOKEN && (undispatchedRequests.length > 0 || (force && pending.length > 0) || retryDue)) {
+    try {
+      const reason = undispatchedRequests.length > 0 ? "new-pending-tent" : force ? "manual-force" : "pending-retry";
+      const dRes = await triggerGithubAutoIngest(env, reason);
+      if (dRes.sent) {
+        channelsUsed.push(`auto_ingest_dispatch(${pending.length})`);
+        pending.forEach((r) => dispatchedSet.add(r.id));
+        lastDispatchAt = new Date().toISOString();
       }
-      if (ghOkCount > 0) channelsUsed.push(`github_issue(${ghOkCount})`);
-    }
-
-    if (env.NOTIFY_WEBHOOK_URL) {
-      const lines = [
-        `🏕️ 帳篷候選清單定時巡檢：目前共 ${pending.length} 筆待收錄帳篷（本次新增 ${newRequests.length} 筆申請、${newNotes.length} 則筆記）`,
-      ];
-      for (const r of reqsToReport.slice(0, 5)) {
-        lines.push(`• [待收錄] ${r.official_title || r.brand_hint || r.host}（推薦人：${r.submitter || "匿名"}）${r.official_url}`);
-      }
-      for (const n of newNotes.slice(0, 5)) {
-        lines.push(`• [${n.type === "pro" ? "優點" : "缺點"}筆記] ${n.tent_id}｜${n.author}：${n.text}`);
-      }
-      lines.push("👉 查看待收錄清單：https://stewen65-pixel.github.io/Tent-compare/add.html#pending-section");
-
-      try {
-        const wRes = await sendWebhookAlert(env, lines.join("\n"), {
-          pending_count: pending.length,
-          new_requests: newRequests,
-          new_notes: newNotes,
-        });
-        if (wRes.sent) {
-          channelsUsed.push("webhook");
-          newRequests.forEach((r) => notifiedReqSet.add(r.id));
-          newNotes.forEach((n) => notifiedNoteSet.add(n.id));
-        }
-      } catch (_) {}
-    }
+    } catch (_) {}
   }
 
   const pendingSig = pending.map((r) => r.id).join(",");
@@ -868,6 +801,8 @@ async function runScheduledCheck(env, { trigger = "cron", force = false } = {}) 
     last_new_notes: newNotes.length,
     notified_request_ids: Array.from(notifiedReqSet).slice(-300),
     notified_note_ids: Array.from(notifiedNoteSet).slice(-300),
+    dispatched_request_ids: Array.from(dispatchedSet).slice(-300),
+    last_dispatch_at: lastDispatchAt,
     last_notify_channels: channelsUsed.length > 0 ? channelsUsed : prevState.last_notify_channels,
   };
 
@@ -926,8 +861,7 @@ async function handleGetDigest(request, env) {
         submitted_at: r.submitted_at,
       })),
       channels_configured: {
-        github_issue_alert: Boolean(env.GITHUB_TOKEN),
-        webhook_alert: Boolean(env.NOTIFY_WEBHOOK_URL),
+        auto_ingest_dispatch: Boolean(env.GH_WORKFLOW_TOKEN),
       },
       digest: {
         last_checked_at: digestState.last_checked_at,
@@ -936,6 +870,7 @@ async function handleGetDigest(request, env) {
         last_notes_count: digestState.last_notes_count,
         last_new_requests: digestState.last_new_requests,
         last_new_notes: digestState.last_new_notes,
+        last_dispatch_at: digestState.last_dispatch_at,
         last_notify_channels: digestState.last_notify_channels,
       },
     },
